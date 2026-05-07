@@ -1,4 +1,4 @@
-FROM node:22.2.0-alpine
+FROM node:22.13.0-alpine
 
 # Crear grupo y usuario con los mismos UID y GID que el host
 #RUN adduser joamona
@@ -13,7 +13,7 @@ ARG USERNAME
 
 WORKDIR /usr/src
 
-RUN npm install -g @angular/cli@18.0.3
+RUN npm install -g @angular/cli@21.2.0
 
 #USER $USERNAME
 COPY . .

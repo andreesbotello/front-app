@@ -1,0 +1,75 @@
+<div class="flexbox-exterior-container">
+    <div class="flexbox-responsive-interior-container-500px">
+        <h6 class="text-align-center">Parcels form</h6>
+
+        <form [formGroup]="controlsGroup">
+            <p>Specify the id only for select, update or delete</p>
+            <mat-form-field>
+                <input matInput placeholder="id" [formControl]="id" name="id">
+            </mat-form-field>
+            <br>
+            <mat-form-field>
+                <input matInput placeholder="Owner (Dueño)" [formControl]="dueno" name="dueno">
+            </mat-form-field>
+            <br>
+            <mat-form-field>
+                <input matInput placeholder="Area (m²)" [formControl]="area" name="area">
+            </mat-form-field>
+            <br>
+            <mat-form-field>
+                <input matInput placeholder="Perimeter (m)" [formControl]="perimetro" name="perimetro">
+            </mat-form-field>
+            <br>
+            <mat-form-field>
+                <input matInput placeholder="Crop (Cultivo)" [formControl]="cultivo" name="cultivo">
+            </mat-form-field>
+            <br>
+            <mat-form-field>
+                <input matInput placeholder="Sowing date (YYYY-MM-DD)" [formControl]="fecha_siembra" name="fecha_siembra">
+            </mat-form-field>
+            <br>
+            <mat-form-field>
+                <input matInput placeholder="Geometry WKT (Polygon)" [formControl]="geom" name="geom">
+            </mat-form-field>
+            <br>
+            <button mat-button matTooltip="Insert" mat-raised-button [disabled]="!controlsGroup.valid" (click)="insert()">Insert</button>
+            <button mat-button matTooltip="Delete" (click)="deleteRow()">Delete</button>
+            <button mat-button matTooltip="Update" (click)="update()">Update</button>
+            <button mat-button matTooltip="Select" (click)="select()">Select</button>
+            <button mat-button matTooltip="Select all" (click)="selectAll()">Select all</button>
+            @if (geomInUrl) {
+                <button mat-button matTooltip="Use geom in url" (click)="useGeomInUrl()">Use geom in url</button>
+            }
+            <button mat-button matTooltip="Clear form" (click)="clearForm()">Clear form</button>
+            <br>
+            <p>{{serverMessage}}</p>
+        </form>
+    </div>
+
+    @if (l.length > 0) {
+        <div class="margin-10px">
+            <table>
+                <tr>
+                    <th>id</th>
+                    <th>Owner</th>
+                    <th>Area</th>
+                    <th>Perimeter</th>
+                    <th>Crop</th>
+                    <th>Sowing date</th>
+                    <th>Geom</th>
+                </tr>
+                @for (p of l; track p.id) {
+                    <tr (click)="setDataInForm(p)">
+                        <td>{{p.id}}</td>
+                        <td>{{p.dueno}}</td>
+                        <td>{{p.area}}</td>
+                        <td>{{p.perimetro}}</td>
+                        <td>{{p.cultivo}}</td>
+                        <td>{{p.fecha_siembra}}</td>
+                        <td>{{p.geom}}</td>
+                    </tr>
+                }
+            </table>
+        </div>
+    }
+</div>

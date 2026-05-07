@@ -1,0 +1,69 @@
+<div class="flexbox-exterior-container">
+    <div class="flexbox-responsive-interior-container-500px">
+        <h6 class="text-align-center">Irrigation Lines form</h6>
+
+        <form [formGroup]="controlsGroup">
+            <p>Specify the id only for select, update or delete</p>
+            <mat-form-field>
+                <input matInput placeholder="id" [formControl]="id" name="id">
+            </mat-form-field>
+            <br>
+            <mat-form-field>
+                <input matInput placeholder="Material" [formControl]="material" name="material">
+            </mat-form-field>
+            <br>
+            <mat-form-field>
+                <input matInput placeholder="Status (Estado)" [formControl]="estado" name="estado">
+            </mat-form-field>
+            <br>
+            <mat-form-field>
+                <input matInput placeholder="Diameter in inches" [formControl]="diametro_pulg" name="diametro_pulg">
+            </mat-form-field>
+            <br>
+            <mat-form-field>
+                <input matInput placeholder="Length in metres" [formControl]="longitud_m" name="longitud_m">
+            </mat-form-field>
+            <br>
+            <mat-form-field>
+                <input matInput placeholder="Geometry WKT (LineString)" [formControl]="geom" name="geom">
+            </mat-form-field>
+            <br>
+            <button mat-button matTooltip="Insert" mat-raised-button [disabled]="!controlsGroup.valid" (click)="insert()">Insert</button>
+            <button mat-button matTooltip="Delete" (click)="deleteRow()">Delete</button>
+            <button mat-button matTooltip="Update" (click)="update()">Update</button>
+            <button mat-button matTooltip="Select" (click)="select()">Select</button>
+            <button mat-button matTooltip="Select all" (click)="selectAll()">Select all</button>
+            @if (geomInUrl) {
+                <button mat-button matTooltip="Use geom in url" (click)="useGeomInUrl()">Use geom in url</button>
+            }
+            <button mat-button matTooltip="Clear form" (click)="clearForm()">Clear form</button>
+            <br>
+            <p>{{serverMessage}}</p>
+        </form>
+    </div>
+
+    @if (l.length > 0) {
+        <div class="margin-10px">
+            <table>
+                <tr>
+                    <th>id</th>
+                    <th>Material</th>
+                    <th>Status</th>
+                    <th>Diameter (in)</th>
+                    <th>Length (m)</th>
+                    <th>Geom</th>
+                </tr>
+                @for (lr of l; track lr.id) {
+                    <tr (click)="setDataInForm(lr)">
+                        <td>{{lr.id}}</td>
+                        <td>{{lr.material}}</td>
+                        <td>{{lr.estado}}</td>
+                        <td>{{lr.diametro_pulg}}</td>
+                        <td>{{lr.longitud_m}}</td>
+                        <td>{{lr.geom}}</td>
+                    </tr>
+                }
+            </table>
+        </div>
+    }
+</div>
