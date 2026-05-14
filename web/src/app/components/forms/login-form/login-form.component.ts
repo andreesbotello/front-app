@@ -45,7 +45,7 @@ export class LoginFormComponent {
   login(){
     this.serverMessage='';
 
-    this.apiService.post('core/login/', this.controlsGroup.value).subscribe({
+    this.apiService.post('crop/login/', this.controlsGroup.value).subscribe({
           next: (response: ServerAnswerModel) => {
             if (response.ok){
               this.authService.username = this.username.value!; //! is a non-null assertion operator
@@ -53,8 +53,9 @@ export class LoginFormComponent {
             }
             this.serverMessage=response.message;
           },
-          error: (error:any)=>{
-            console.log(error.description)
+          error: (error: any) => {
+            console.log(error.status, error.message);
+            this.serverMessage = 'Connection error. Is the server running?';
           }
         })//subscribe
   }

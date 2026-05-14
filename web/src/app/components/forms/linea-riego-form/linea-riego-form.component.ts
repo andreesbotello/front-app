@@ -55,7 +55,7 @@ export class LineaRiegoFormComponent implements OnInit {
 
   insert() {
     this.serverMessage = '';
-    this.apiService.post('crop/lineas_riego_view/insert/', this.controlsGroup.value).subscribe({
+    this.apiService.post('crop/lineasriego_view/insert/', this.controlsGroup.value).subscribe({
       next: (response: ServerAnswerModel) => { console.log(response); this.selectAll(); },
       error: err => { console.log(err); }
     });
@@ -64,7 +64,7 @@ export class LineaRiegoFormComponent implements OnInit {
   select() {
     this.serverMessage = '';
     if (!this.id.value) { this.serverMessage = 'Put an id'; return; }
-    this.apiService.get('crop/lineas_riego_view/selectone/' + this.id.value + '/').subscribe({
+    this.apiService.get('crop/lineasriego_view/selectone/' + this.id.value + '/').subscribe({
       next: (response: ServerAnswerModel) => {
         if (response.ok) { this.setDataInForm(response.data[0] as LineaRiegoModel); this.clearList(); }
         this.serverMessage = response.message;
@@ -75,7 +75,7 @@ export class LineaRiegoFormComponent implements OnInit {
 
   selectAll() {
     this.serverMessage = '';
-    this.apiService.get('crop/lineas_riego_view/selectall/').subscribe({
+    this.apiService.get('crop/lineasriego_view/selectall/').subscribe({
       next: response => { this.l = response.data as LineaRiegoModel[]; this.serverMessage = response.message; },
       error: err => { console.log(err); }
     });
@@ -84,7 +84,7 @@ export class LineaRiegoFormComponent implements OnInit {
   deleteRow() {
     this.serverMessage = '';
     if (!this.id.value) { this.serverMessage = 'Put an id'; return; }
-    this.apiService.post('crop/lineas_riego_view/delete/' + this.id.value + '/').subscribe({
+    this.apiService.post('crop/lineasriego_view/delete/' + this.id.value + '/').subscribe({
       next: (response: ServerAnswerModel) => {
         if (response.ok) { this.clearForm(); this.selectAll(); }
         this.serverMessage = response.message;
@@ -96,7 +96,7 @@ export class LineaRiegoFormComponent implements OnInit {
   update() {
     this.serverMessage = '';
     if (!this.id.value) { this.serverMessage = 'Put an id'; return; }
-    this.apiService.post('crop/lineas_riego_view/update/' + this.id.value + '/', this.controlsGroup.value).subscribe({
+    this.apiService.post('crop/lineasriego_view/update/' + this.id.value + '/', this.controlsGroup.value).subscribe({
       next: (response: ServerAnswerModel) => {
         if (response.ok) { this.selectAll(); }
         this.serverMessage = response.message;
