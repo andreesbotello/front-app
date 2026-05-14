@@ -6,8 +6,9 @@ import View from 'ol/View';
 import Layer from 'ol/layer/Layer'; // Tipo base para cualquier capa
 import BaseLayer from 'ol/layer/Base'; // Puedes importarlo si lo necesi
 import TileLayer from 'ol/layer/Tile';
-import TileWMS from 'ol/source/TileWMS';
 import { Projection } from 'ol/proj';
+import GeoJSON from 'ol/format/GeoJSON.js';
+import OSM from 'ol/source/OSM.js';
 import LayerGroup from 'ol/layer/Group';
 import MousePosition from 'ol/control/MousePosition.js';
 import {createStringXY} from 'ol/coordinate.js';
@@ -40,87 +41,80 @@ export class MapService {
   }
 
   createBaseLayers(): LayerGroup {
-    var pnoa = new TileLayer({
+    var osm = new TileLayer({
       properties: {
-            title: 'Cadastre WMS'
+            title: 'OpenStreetMap'
           },
-      source: new TileWMS(({
-        url: "https://www.ign.es/wms-inspire/pnoa-ma?",
-        params: {"LAYERS": "OI.OrthoimageCoverage", 'VERSION': "1.3.0", "TILED": "true", "TYPE": 'base', "FORMAT": "image/png"},
-      }))
+      source: new OSM(),
+      opacity: 1
     });
-
-    var catastro= new TileLayer({
-          properties: {
-            title: 'Cadastre WMS',
-          },
-          source: new TileWMS({
-          url: 'https://ovc.catastro.meh.es/Cartografia/WMS/ServidorWMS.aspx?',
-          // crossOrigin: '*', (En capas del ign y catastro no se pone crossOrigin)
-          params: {
-            'LAYERS': 'Catastro', 'VERSION': '1.1.1', 'TILED': true, 'TRANSPARENT': true, 'FORMAT': 'image/png'
-          }
-        })
-      });
 
     const baseLayersGroup = new LayerGroup({
         properties: {
           title: 'Base Layers',
         },
-        layers: [pnoa, catastro]
+        layers: [osm]
       });
      return baseLayersGroup;
   }
 
   createMyLayers(): LayerGroup {
-    var buildings= new TileLayer({
-        properties: {
-          title: 'Buildings WMS'
-        },
-        source: new TileWMS({
-          url: this.settingsService.GEOSERVER_URL + 'wms?',
-          params: {
-            'LAYERS': 'buildings_buildings', 'VERSION': '1.3.0', 'TILED': true, 'TRANSPARENT': true, 'FORMAT': 'image/png'
-          }
-        })
-      });
-    var buildingsVectorSource = new VectorSource({wrapX: false}); 
-    var buildingsVectorLayer = new VectorLayer({
-      source: buildingsVectorSource,
-      properties: {
-        title: 'Buildings vector' // <--- Define el título aquí
-        // Puedes añadir otras propiedades personalizadas aquí si es necesario
-        // Por ejemplo: isBaseLayer: false, description: 'Capa para edificios'
-      }   
-    });//The layer were we will draw
+    var parcelsSource = new VectorSource({
+      format: new GeoJSON(),
+      url: this.settingsService.GEOSERVER_URL + 'botello/wfs?service=WFS&version=1.1.0&request=GetFeature&typeName=botello:crop_parcelas&outputFormat=application/json&srsName=EPSG:3857'
+    });
+    var parcels = new VectorLayer({
+      source: parcelsSource,
+      properties: { title: 'Parcels Polygon' }
+    });
+
+    var irrigationLinesSource = new VectorSource({
+      format: new GeoJSON(),
+      url: this.settingsService.GEOSERVER_URL + 'botello/wfs?service=WFS&version=1.1.0&request=GetFeature&typeName=botello:crop_lineasriego&outputFormat=application/json&srsName=EPSG:3857'
+    });
+    var irrigationLines = new VectorLayer({
+      source: irrigationLinesSource,
+      properties: { title: 'Irrigation Lines Line' }
+    });
+
+    var plantsSource = new VectorSource({
+      format: new GeoJSON(),
+      url: this.settingsService.GEOSERVER_URL + 'botello/wfs?service=WFS&version=1.1.0&request=GetFeature&typeName=botello:crop_plantas&outputFormat=application/json&srsName=EPSG:3857'
+    });
+    var plants = new VectorLayer({
+      source: plantsSource,
+      properties: { title: 'Plants Point' }
+    });
 
     var myLayersGroup = new LayerGroup({
         properties: {
           title: 'My layers'
         },
-        layers: [buildings, buildingsVectorLayer]
+        layers: [parcels, irrigationLines, plants]
       });
     return myLayersGroup;
   }
 
 
   createMap(): Map { 
-    let epsg25830:Projection;
-    epsg25830=new Projection({
-      code:'EPSG:25830',
-      extent: [-729785.76,3715125.82,945351.10,9522561.39],
-      units: 'm'
-    });
     var map: Map = new Map({
       controls: [],
       view: new View({
-        center: [729035,4373419],
+        center: [-0.34, 39.48],
         zoom: 14,
-        projection: epsg25830,
+        projection: 'EPSG:3857',
       }),
       layers: [this.baseLayersGroup, this.myLayersGroup],
       target: undefined
     }); 
+
+    map.getLayers().once('change:length', () => {
+      const extent = this.myLayersGroup.getExtent();
+      if (extent && extent[0] !== Infinity) {
+        map.getView().fit(extent, { padding: [50, 50, 50, 50] });
+      }
+    });
+
     return map;
   }
 
@@ -141,7 +135,7 @@ export class MapService {
       //Adds the mouse coordinate position to the map
       const mousePositionControl = new MousePosition({
         coordinateFormat: createStringXY(0),
-        projection: 'EPSG:25830',
+        projection: 'EPSG:3857',
         // comment the following two lines to have the mouse position
         // be placed within the map.
         //className: 'custom-mouse-position',

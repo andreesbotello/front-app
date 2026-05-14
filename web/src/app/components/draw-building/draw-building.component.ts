@@ -34,63 +34,21 @@ export class DrawBuildingComponent implements AfterViewInit, OnDestroy{
   }
 
   ngAfterViewInit(): void {
-    console.log("DrawBuildingComponent initialized");
-    this.addDrawBuildingInteraction();
-    this.disableDrawBuildings();
-    this.reloadBuildingsWmsLayer();
+    console.log("DrawBuildingComponent initialized - Buildings functionality disabled");
   }
 
-  toggleDrawMode(){
-    this.drawMode = !this.drawMode;
-    if(this.drawMode){
-      // Start drawing mode
-      this.enableDrawBuildings();
-      console.log("Drawing mode activated");
-    } else {
-      // Stop drawing mode
-      this.disableDrawBuildings();
-      this.clearVectorLayer();
-      this.reloadBuildingsWmsLayer();
-      console.log("Drawing mode deactivated");
-    }
+toggleDrawMode(){
+    console.log("Draw functionality not available - using form-based input instead");
   }
+
   addDrawBuildingInteraction() {
-    //Add the draw interaction when the component is initialized
-    var sourceBuildings: VectorSource = this.mapService.getLayerByTitle('Buildings vector')?.getSource();
-    if(sourceBuildings){
-	    this.drawBuilding = new Draw({
-         source: sourceBuildings, //source of the layer where the poligons will be drawn
-        type: ('Polygon') //geometry type
-      });
-      this.drawBuilding.on('drawend', this.manageDrawEnd);
-	
-	    //adds the interaction to the map. This must be done only once
-      this.mapService.map!.addInteraction(this.drawBuilding);
-    }else{
-      console.error("Error: Buildings layer not found");
-    }
+    console.log("Buildings layer not available");
   }
 
-  //Enables the polygons draw
-  enableDrawBuildings(){
-    this.mapService.disableMapInteractions(); // Disable other interactions
-    this.drawBuilding!.setActive(true);
-    this.eventService.emitEvent(new EventModel('drawBuildingActivated', {}));
-  }
-
-  //Disables the polygons draw
-  disableDrawBuildings(){
-    this.drawBuilding!.setActive(false);
-  }
-
-  //Enables clear the vector layer
-  clearVectorLayer(){
-    this.mapService.getLayerByTitle('Buildings vector')?.getSource().clear();
-  }
-  //Reload Buildings WMS Layer
-  reloadBuildingsWmsLayer(){
-    this.mapService.getLayerByTitle('Buildings WMS')?.getSource().updateParams({"time": Date.now()})
-  }
+  enableDrawBuildings(){}
+  disableDrawBuildings(){}
+  clearVectorLayer(){}
+  reloadBuildingsWmsLayer(){}
 
   /**
    * Function which is executed each time that a polygon is finished of draw

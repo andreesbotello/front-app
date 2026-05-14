@@ -1,0 +1,50 @@
+Hola, lee @contextScopeItemMentionpor contexto y metodología de trabajo. Del testeo me encargo yo. crea un implementation plan para. 
+El pie y el encabezado son de color marron claro. quiero que ahora sean #8FF7C7
+Actualmente tenemos la interfaz con las siguientes ventanas. estos titulos ahora de color negro. y quiero que cuando esté sobre una de las ventanas, la que este activa tenga un sombreado #38E6AF. 
+1. home
+2. Map
+3. Help
+4. About
+5. Parcels
+6. Irrigation Lines
+7. Plants
+8. Login
+vamos a hacer una importante estructuración visual. 
+1. para el home 
+remplazar
+This is the geoportal that we develop in the subject.
+
+It is a minimum geoportal, with the basics to start, but with all the components.
+
+It has been developed with Django as backend and Angular as frontend.
+
+The map has been built with OpenLayers.
+
+The Django API has been published by using Docker containers
+
+The code of this project can be enlarged with as many components, nd to manage as many OpenLayers interactions as you need.
+
+This is the advantage of using these frameworks.
+
+ahora sera
+
+Geoportal for managing your crops and irrigation systems. 
+By: Bryan Botello
+
+2. Map: no necesito tener cargado cadastre WMS. Ni tampoco el antiguo Buildings WMS y Vector, al contrario necesito mis geometrías de Parcels Polygon, Irrigation Lines Line, Plantas Point. centralo a la bounding box de los elementos actuales. 
+
+3. dejarlo por ahora
+
+4. Al lado de la card Gaspar Mora-Navarro
+poner similar a ese;
+Bryan Botello
+Student
+{foto_mia.jpeg} dime donde ponerla
+E-mail: babotsar@upv.edu.es
+
+y deja en la mitad de ambos 
+Department of Cartographic Engineering, Geodesy and Photogrammetry
+
+Universitat Politècnica de València
+
+Camino de Vera, s/n, 46022 Valencia, Spain

@@ -1,3 +1,11 @@
 .width-100{
     width: 100%;
 }
+
+button.mat-mdc-button:hover {
+    background-color: #38E6AF !important;
+}
+
+.active {
+    background-color: #38E6AF !important;
+}

@@ -1,13 +1,13 @@
 <div class="flexbox-exterior-container">
 <div class="flexbox-interior-container-row width-100">
 
-<button mat-button routerLink='home'>Home</button>
-<button mat-button routerLink='map'>Map</button>
-<button mat-button routerLink='help'>Help</button>
-<button mat-button routerLink='about'>About</button>
-<button mat-button routerLink='parcela-form'>Parcels</button>
-<button mat-button routerLink='linea-riego-form'>Irrigation Lines</button>
-<button mat-button routerLink='planta-form'>Plants</button>
+<button mat-button routerLink='home' routerLinkActive="active">Home</button>
+<button mat-button routerLink='map' routerLinkActive="active">Map</button>
+<button mat-button routerLink='help' routerLinkActive="active">Help</button>
+<button mat-button routerLink='about' routerLinkActive="active">About</button>
+<button mat-button routerLink='parcela-form' routerLinkActive="active">Parcels</button>
+<button mat-button routerLink='linea-riego-form' routerLinkActive="active">Irrigation Lines</button>
+<button mat-button routerLink='planta-form' routerLinkActive="active">Plants</button>
 
 @if(authService.isAuthenticated){
     <span>{{authService.username}}</span>
