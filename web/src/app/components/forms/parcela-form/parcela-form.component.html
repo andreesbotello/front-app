@@ -1,75 +1,110 @@
-<div class="flexbox-exterior-container">
-    <div class="flexbox-responsive-interior-container-500px">
-        <h6 class="text-align-center">Parcels form</h6>
-
-        <form [formGroup]="controlsGroup">
-            <p>Specify the id only for select, update or delete</p>
-            <mat-form-field>
-                <input matInput placeholder="id" [formControl]="id" name="id">
-            </mat-form-field>
-            <br>
-            <mat-form-field>
-                <input matInput placeholder="Owner (Dueño)" [formControl]="dueno" name="dueno">
-            </mat-form-field>
-            <br>
-            <mat-form-field>
-                <input matInput placeholder="Area (m²)" [formControl]="area" name="area">
-            </mat-form-field>
-            <br>
-            <mat-form-field>
-                <input matInput placeholder="Perimeter (m)" [formControl]="perimetro" name="perimetro">
-            </mat-form-field>
-            <br>
-            <mat-form-field>
-                <input matInput placeholder="Crop (Cultivo)" [formControl]="cultivo" name="cultivo">
-            </mat-form-field>
-            <br>
-            <mat-form-field>
-                <input matInput placeholder="Sowing date (YYYY-MM-DD)" [formControl]="fecha_siembra" name="fecha_siembra">
-            </mat-form-field>
-            <br>
-            <mat-form-field>
-                <input matInput placeholder="Geometry WKT (Polygon)" [formControl]="geom" name="geom">
-            </mat-form-field>
-            <br>
-            <button mat-button matTooltip="Insert" mat-raised-button [disabled]="!controlsGroup.valid" (click)="insert()">Insert</button>
-            <button mat-button matTooltip="Delete" (click)="deleteRow()">Delete</button>
-            <button mat-button matTooltip="Update" (click)="update()">Update</button>
-            <button mat-button matTooltip="Select" (click)="select()">Select</button>
-            <button mat-button matTooltip="Select all" (click)="selectAll()">Select all</button>
-            @if (geomInUrl) {
-                <button mat-button matTooltip="Use geom in url" (click)="useGeomInUrl()">Use geom in url</button>
-            }
-            <button mat-button matTooltip="Clear form" (click)="clearForm()">Clear form</button>
-            <br>
-            <p>{{serverMessage}}</p>
-        </form>
+<div class="parcela-container">
+    <!-- Header with title and add button -->
+    <div class="header">
+        <h1 class="title-left">Parcels Form</h1>
+        <button mat-fab color="primary" (click)="onAddNew()" matTooltip="Add new parcel">
+            <mat-icon>add</mat-icon>
+        </button>
     </div>
 
-    @if (l.length > 0) {
-        <div class="margin-10px">
-            <table>
-                <tr>
-                    <th>id</th>
-                    <th>Owner</th>
-                    <th>Area</th>
-                    <th>Perimeter</th>
-                    <th>Crop</th>
-                    <th>Sowing date</th>
-                    <th>Geom</th>
-                </tr>
-                @for (p of l; track p.id) {
-                    <tr (click)="setDataInForm(p)">
-                        <td>{{p.id}}</td>
-                        <td>{{p.dueno}}</td>
-                        <td>{{p.area}}</td>
-                        <td>{{p.perimetro}}</td>
-                        <td>{{p.cultivo}}</td>
-                        <td>{{p.fecha_siembra}}</td>
-                        <td>{{p.geom}}</td>
-                    </tr>
+    <div class="main-content">
+        <!-- Left container - List of parcels -->
+        <div class="list-container">
+            <div class="parcela-list">
+                @for (parcela of allParcelas; track parcela.id) {
+                    <mat-card 
+                        class="parcela-card" 
+                        [class.selected]="selectedParcela?.id === parcela.id"
+                        (click)="onSelectParcela(parcela)">
+                        <div class="card-content">
+                            <span class="parcela-info">
+                                <strong>{{parcela.id}}</strong> - {{parcela.dueno}} - {{parcela.cultivo}}
+                            </span>
+                            <div class="card-actions">
+                                <button mat-icon-button (click)="$event.stopPropagation(); onSelectParcela(parcela); onEdit();">
+                                    <mat-icon>edit</mat-icon>
+                                </button>
+                                <button mat-icon-button color="warn" (click)="$event.stopPropagation(); onSelectParcela(parcela); onDelete();">
+                                    <mat-icon>delete</mat-icon>
+                                </button>
+                            </div>
+                        </div>
+                    </mat-card>
                 }
-            </table>
+            </div>
+            <div class="parcela-request">
+                <pre>{{requestMessage || 'SelectAll: ' + allParcelas.length + ' parcelas'}}</pre>
+            </div>
         </div>
-    }
+
+        <!-- Right container - Form -->
+        <div class="form-container">
+            <div class="form-box">
+                <form [formGroup]="controlsGroup">
+                    <div class="field-row">
+                        <mat-label>ID:</mat-label>
+                        <mat-form-field appearance="outline">
+                            <input matInput [formControl]="id" readonly>
+                        </mat-form-field>
+                    </div>
+                    
+                    <div class="field-row">
+                        <mat-label>Owner:</mat-label>
+                        <mat-form-field appearance="outline">
+                            <input matInput [formControl]="dueno">
+                        </mat-form-field>
+                    </div>
+                    
+                    <div class="field-row">
+                        <mat-label>Crop:</mat-label>
+                        <mat-form-field appearance="outline">
+                            <input matInput [formControl]="cultivo">
+                        </mat-form-field>
+                    </div>
+                    
+                    <div class="field-row">
+                        <mat-label>Sowing Date:</mat-label>
+                        <mat-form-field appearance="outline">
+                            <input matInput [formControl]="fecha_siembra" placeholder="YYYY-MM-DD">
+                        </mat-form-field>
+                    </div>
+                    
+                    <div class="field-row">
+                        <mat-label>Area (m²):</mat-label>
+                        <mat-form-field appearance="outline">
+                            <input matInput [formControl]="area" readonly>
+                        </mat-form-field>
+                    </div>
+                    
+                    <div class="field-row">
+                        <mat-label>Perimeter (m):</mat-label>
+                        <mat-form-field appearance="outline">
+                            <input matInput [formControl]="perimetro" readonly>
+                        </mat-form-field>
+                    </div>
+                    
+                    <div class="field-row">
+                        <mat-label>Geometry:</mat-label>
+                        <mat-form-field appearance="outline" class="geometry-field">
+                            <textarea matInput [formControl]="geom" rows="3"></textarea>
+                        </mat-form-field>
+                    </div>
+                    
+                    @if (geomInUrl && viewMode === 'add') {
+                        <button mat-button (click)="useGeomInUrl()">Use geom in url</button>
+                    }
+                </form>
+
+                <div class="form-buttons">
+                    <button mat-button (click)="onClear()">Clear</button>
+                    <button mat-raised-button color="primary" (click)="onConfirm()">Confirm</button>
+                </div>
+            </div>
+
+            <!-- Response messages -->
+            <div class="response-box">
+                <pre>{{responseMessage || 'No response yet'}}</pre>
+            </div>
+        </div>
+    </div>
 </div>

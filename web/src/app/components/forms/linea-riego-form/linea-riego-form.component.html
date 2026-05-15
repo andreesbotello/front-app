@@ -1,69 +1,99 @@
-<div class="flexbox-exterior-container">
-    <div class="flexbox-responsive-interior-container-500px">
-        <h6 class="text-align-center">Irrigation Lines form</h6>
-
-        <form [formGroup]="controlsGroup">
-            <p>Specify the id only for select, update or delete</p>
-            <mat-form-field>
-                <input matInput placeholder="id" [formControl]="id" name="id">
-            </mat-form-field>
-            <br>
-            <mat-form-field>
-                <input matInput placeholder="Material" [formControl]="material" name="material">
-            </mat-form-field>
-            <br>
-            <mat-form-field>
-                <input matInput placeholder="Status (Estado)" [formControl]="estado" name="estado">
-            </mat-form-field>
-            <br>
-            <mat-form-field>
-                <input matInput placeholder="Diameter in inches" [formControl]="diametro_pulg" name="diametro_pulg">
-            </mat-form-field>
-            <br>
-            <mat-form-field>
-                <input matInput placeholder="Length in metres" [formControl]="longitud_m" name="longitud_m">
-            </mat-form-field>
-            <br>
-            <mat-form-field>
-                <input matInput placeholder="Geometry WKT (LineString)" [formControl]="geom" name="geom">
-            </mat-form-field>
-            <br>
-            <button mat-button matTooltip="Insert" mat-raised-button [disabled]="!controlsGroup.valid" (click)="insert()">Insert</button>
-            <button mat-button matTooltip="Delete" (click)="deleteRow()">Delete</button>
-            <button mat-button matTooltip="Update" (click)="update()">Update</button>
-            <button mat-button matTooltip="Select" (click)="select()">Select</button>
-            <button mat-button matTooltip="Select all" (click)="selectAll()">Select all</button>
-            @if (geomInUrl) {
-                <button mat-button matTooltip="Use geom in url" (click)="useGeomInUrl()">Use geom in url</button>
-            }
-            <button mat-button matTooltip="Clear form" (click)="clearForm()">Clear form</button>
-            <br>
-            <p>{{serverMessage}}</p>
-        </form>
+<div class="linea-riego-container">
+    <div class="header">
+        <h1 class="title-left">Irrigation Lines Form</h1>
+        <button mat-fab color="primary" (click)="onAddNew()" matTooltip="Add new line">
+            <mat-icon>add</mat-icon>
+        </button>
     </div>
 
-    @if (l.length > 0) {
-        <div class="margin-10px">
-            <table>
-                <tr>
-                    <th>id</th>
-                    <th>Material</th>
-                    <th>Status</th>
-                    <th>Diameter (in)</th>
-                    <th>Length (m)</th>
-                    <th>Geom</th>
-                </tr>
-                @for (lr of l; track lr.id) {
-                    <tr (click)="setDataInForm(lr)">
-                        <td>{{lr.id}}</td>
-                        <td>{{lr.material}}</td>
-                        <td>{{lr.estado}}</td>
-                        <td>{{lr.diametro_pulg}}</td>
-                        <td>{{lr.longitud_m}}</td>
-                        <td>{{lr.geom}}</td>
-                    </tr>
+    <div class="main-content">
+        <div class="list-container">
+            <div class="linea-list">
+                @for (linea of allLineas; track linea.id) {
+                    <mat-card
+                        class="linea-card"
+                        [class.selected]="selectedLinea?.id === linea.id"
+                        (click)="onSelectLinea(linea)">
+                        <div class="card-content">
+                            <span class="linea-info">
+                                <strong>{{linea.id}}</strong> - {{linea.material}} - {{linea.estado}}
+                            </span>
+                            <div class="card-actions">
+                                <button mat-icon-button (click)="$event.stopPropagation(); onSelectLinea(linea); onEdit();">
+                                    <mat-icon>edit</mat-icon>
+                                </button>
+                                <button mat-icon-button color="warn" (click)="$event.stopPropagation(); onSelectLinea(linea); onDelete();">
+                                    <mat-icon>delete</mat-icon>
+                                </button>
+                            </div>
+                        </div>
+                    </mat-card>
                 }
-            </table>
+            </div>
+            <div class="linea-request">
+                <pre>{{requestMessage || 'SelectAll: ' + allLineas.length + ' líneas'}}</pre>
+            </div>
         </div>
-    }
+
+        <div class="form-container">
+            <div class="form-box">
+                <form [formGroup]="controlsGroup">
+                    <div class="field-row">
+                        <mat-label>ID:</mat-label>
+                        <mat-form-field appearance="outline">
+                            <input matInput [formControl]="id" readonly>
+                        </mat-form-field>
+                    </div>
+
+                    <div class="field-row">
+                        <mat-label>Material:</mat-label>
+                        <mat-form-field appearance="outline">
+                            <input matInput [formControl]="material">
+                        </mat-form-field>
+                    </div>
+
+                    <div class="field-row">
+                        <mat-label>Status:</mat-label>
+                        <mat-form-field appearance="outline">
+                            <input matInput [formControl]="estado">
+                        </mat-form-field>
+                    </div>
+
+                    <div class="field-row">
+                        <mat-label>Diameter (in):</mat-label>
+                        <mat-form-field appearance="outline">
+                            <input matInput [formControl]="diametro_pulg">
+                        </mat-form-field>
+                    </div>
+
+                    <div class="field-row">
+                        <mat-label>Length (m):</mat-label>
+                        <mat-form-field appearance="outline">
+                            <input matInput [formControl]="longitud_m" readonly>
+                        </mat-form-field>
+                    </div>
+
+                    <div class="field-row">
+                        <mat-label>Geometry:</mat-label>
+                        <mat-form-field appearance="outline" class="geometry-field">
+                            <textarea matInput [formControl]="geom" rows="3"></textarea>
+                        </mat-form-field>
+                    </div>
+
+                    @if (geomInUrl && viewMode === 'add') {
+                        <button mat-button (click)="useGeomInUrl()">Use geom in url</button>
+                    }
+                </form>
+
+                <div class="form-buttons">
+                    <button mat-button (click)="onClear()">Clear</button>
+                    <button mat-raised-button color="primary" (click)="onConfirm()">Confirm</button>
+                </div>
+            </div>
+
+            <div class="response-box">
+                <pre>{{responseMessage || 'No response yet'}}</pre>
+            </div>
+        </div>
+    </div>
 </div>

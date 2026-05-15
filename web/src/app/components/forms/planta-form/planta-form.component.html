@@ -1,63 +1,92 @@
-<div class="flexbox-exterior-container">
-    <div class="flexbox-responsive-interior-container-500px">
-        <h6 class="text-align-center">Plants form</h6>
-
-        <form [formGroup]="controlsGroup">
-            <p>Specify the id only for select, update or delete</p>
-            <mat-form-field>
-                <input matInput placeholder="id" [formControl]="id" name="id">
-            </mat-form-field>
-            <br>
-            <mat-form-field>
-                <input matInput placeholder="Variety (Variedad)" [formControl]="variedad" name="variedad">
-            </mat-form-field>
-            <br>
-            <mat-form-field>
-                <input matInput placeholder="Health status (Estado salud)" [formControl]="estado_salud" name="estado_salud">
-            </mat-form-field>
-            <br>
-            <mat-form-field>
-                <input matInput placeholder="Est. harvest date (YYYY-MM-DD)" [formControl]="fecha_cosecha_est" name="fecha_cosecha_est">
-            </mat-form-field>
-            <br>
-            <mat-form-field>
-                <input matInput placeholder="Geometry WKT (Point)" [formControl]="geom" name="geom">
-            </mat-form-field>
-            <br>
-            <button mat-button matTooltip="Insert" mat-raised-button [disabled]="!controlsGroup.valid" (click)="insert()">Insert</button>
-            <button mat-button matTooltip="Delete" (click)="deleteRow()">Delete</button>
-            <button mat-button matTooltip="Update" (click)="update()">Update</button>
-            <button mat-button matTooltip="Select" (click)="select()">Select</button>
-            <button mat-button matTooltip="Select all" (click)="selectAll()">Select all</button>
-            @if (geomInUrl) {
-                <button mat-button matTooltip="Use geom in url" (click)="useGeomInUrl()">Use geom in url</button>
-            }
-            <button mat-button matTooltip="Clear form" (click)="clearForm()">Clear form</button>
-            <br>
-            <p>{{serverMessage}}</p>
-        </form>
+<div class="planta-container">
+    <div class="header">
+        <h1 class="title-left">Plants Form</h1>
+        <button mat-fab color="primary" (click)="onAddNew()" matTooltip="Add new plant">
+            <mat-icon>add</mat-icon>
+        </button>
     </div>
 
-    @if (l.length > 0) {
-        <div class="margin-10px">
-            <table>
-                <tr>
-                    <th>id</th>
-                    <th>Variety</th>
-                    <th>Health status</th>
-                    <th>Est. harvest date</th>
-                    <th>Geom</th>
-                </tr>
-                @for (p of l; track p.id) {
-                    <tr (click)="setDataInForm(p)">
-                        <td>{{p.id}}</td>
-                        <td>{{p.variedad}}</td>
-                        <td>{{p.estado_salud}}</td>
-                        <td>{{p.fecha_cosecha_est}}</td>
-                        <td>{{p.geom}}</td>
-                    </tr>
+    <div class="main-content">
+        <div class="list-container">
+            <div class="planta-list">
+                @for (planta of allPlantas; track planta.id) {
+                    <mat-card
+                        class="planta-card"
+                        [class.selected]="selectedPlanta?.id === planta.id"
+                        (click)="onSelectPlanta(planta)">
+                        <div class="card-content">
+                            <span class="planta-info">
+                                <strong>{{planta.id}}</strong> - {{planta.variedad}} - {{planta.estado_salud}}
+                            </span>
+                            <div class="card-actions">
+                                <button mat-icon-button (click)="$event.stopPropagation(); onSelectPlanta(planta); onEdit();">
+                                    <mat-icon>edit</mat-icon>
+                                </button>
+                                <button mat-icon-button color="warn" (click)="$event.stopPropagation(); onSelectPlanta(planta); onDelete();">
+                                    <mat-icon>delete</mat-icon>
+                                </button>
+                            </div>
+                        </div>
+                    </mat-card>
                 }
-            </table>
+            </div>
+            <div class="planta-request">
+                <pre>{{requestMessage || 'SelectAll: ' + allPlantas.length + ' plantas'}}</pre>
+            </div>
         </div>
-    }
+
+        <div class="form-container">
+            <div class="form-box">
+                <form [formGroup]="controlsGroup">
+                    <div class="field-row">
+                        <mat-label>ID:</mat-label>
+                        <mat-form-field appearance="outline">
+                            <input matInput [formControl]="id" readonly>
+                        </mat-form-field>
+                    </div>
+
+                    <div class="field-row">
+                        <mat-label>Variety:</mat-label>
+                        <mat-form-field appearance="outline">
+                            <input matInput [formControl]="variedad">
+                        </mat-form-field>
+                    </div>
+
+                    <div class="field-row">
+                        <mat-label>Health Status:</mat-label>
+                        <mat-form-field appearance="outline">
+                            <input matInput [formControl]="estado_salud">
+                        </mat-form-field>
+                    </div>
+
+                    <div class="field-row">
+                        <mat-label>Est. Harvest:</mat-label>
+                        <mat-form-field appearance="outline">
+                            <input matInput [formControl]="fecha_cosecha_est" placeholder="YYYY-MM-DD">
+                        </mat-form-field>
+                    </div>
+
+                    <div class="field-row">
+                        <mat-label>Geometry:</mat-label>
+                        <mat-form-field appearance="outline" class="geometry-field">
+                            <textarea matInput [formControl]="geom" rows="3"></textarea>
+                        </mat-form-field>
+                    </div>
+
+                    @if (geomInUrl && viewMode === 'add') {
+                        <button mat-button (click)="useGeomInUrl()">Use geom in url</button>
+                    }
+                </form>
+
+                <div class="form-buttons">
+                    <button mat-button (click)="onClear()">Clear</button>
+                    <button mat-raised-button color="primary" (click)="onConfirm()">Confirm</button>
+                </div>
+            </div>
+
+            <div class="response-box">
+                <pre>{{responseMessage || 'No response yet'}}</pre>
+            </div>
+        </div>
+    </div>
 </div>

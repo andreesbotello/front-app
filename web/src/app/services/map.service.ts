@@ -100,8 +100,8 @@ export class MapService {
     var map: Map = new Map({
       controls: [],
       view: new View({
-        center: [-0.34, 39.48],
-        zoom: 14,
+        center: [-38302.7, 4786500],
+        zoom: 12,
         projection: 'EPSG:3857',
       }),
       layers: [this.baseLayersGroup, this.myLayersGroup],

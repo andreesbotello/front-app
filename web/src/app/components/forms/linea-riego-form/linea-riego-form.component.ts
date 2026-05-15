@@ -1,36 +1,55 @@
-
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule } from '@angular/forms';
+import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { MatInputModule } from '@angular/material/input';
 import { MatTooltip } from '@angular/material/tooltip';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { MatSelectModule } from '@angular/material/select';
+import { MatIconModule } from '@angular/material/icon';
+import { MatDialog, MatDialogModule, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { FormControl, FormGroup } from '@angular/forms';
 
 import { ApiService } from '../../../services/api.service';
 import { ServerAnswerModel } from '../../../models/server-answer.model';
 import { LineaRiegoModel } from '../../../models/linea-riego.model';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
+
+type ViewMode = 'view' | 'edit' | 'add';
 
 @Component({
   selector: 'app-linea-riego-form',
   standalone: true,
-  imports: [CommonModule, MatInputModule, ReactiveFormsModule, MatTooltip, MatButtonModule, MatCardModule],
+  imports: [
+    CommonModule,
+    MatInputModule,
+    ReactiveFormsModule,
+    FormsModule,
+    MatTooltip,
+    MatButtonModule,
+    MatCardModule,
+    MatSelectModule,
+    MatIconModule,
+    MatDialogModule
+  ],
   templateUrl: './linea-riego-form.component.html',
   styleUrl: './linea-riego-form.component.scss'
 })
 export class LineaRiegoFormComponent implements OnInit {
   geomInUrl = false;
-  l: LineaRiegoModel[] = [];
-  serverMessage = '';
+  allLineas: LineaRiegoModel[] = [];
+  selectedLinea: LineaRiegoModel | null = null;
+  viewMode: ViewMode = 'view';
+  responseMessage = '';
+  requestMessage = '';
+  private isFirstLoad = true;
 
-  id            = new FormControl('');
-  material      = new FormControl('');
-  estado        = new FormControl('');
-  diametro_pulg = new FormControl('');
-  longitud_m    = new FormControl('');
-  geom          = new FormControl('', [Validators.required, Validators.minLength(10)]);
+  id            = new FormControl({ value: '', disabled: true });
+  material      = new FormControl({ value: '', disabled: true });
+  estado        = new FormControl({ value: '', disabled: true });
+  diametro_pulg = new FormControl({ value: '', disabled: true });
+  longitud_m    = new FormControl({ value: '', disabled: true });
+  geom          = new FormControl({ value: '', disabled: true });
 
   controlsGroup = new FormGroup({
     id:            this.id,
@@ -41,9 +60,14 @@ export class LineaRiegoFormComponent implements OnInit {
     geom:          this.geom,
   });
 
-  constructor(private apiService: ApiService, private activatedRoute: ActivatedRoute, public router: Router) {}
+  constructor(
+    private apiService: ApiService,
+    private activatedRoute: ActivatedRoute,
+    private dialog: MatDialog
+  ) {}
 
   ngOnInit(): void {
+    this.loadAllLineas();
     this.activatedRoute.queryParamMap.subscribe(params => {
       const geom = params.get('geom');
       if (geom) {
@@ -53,60 +77,204 @@ export class LineaRiegoFormComponent implements OnInit {
     });
   }
 
-  insert() {
-    this.serverMessage = '';
-    this.apiService.post('crop/lineasriego_view/insert/', this.controlsGroup.value).subscribe({
-      next: (response: ServerAnswerModel) => { console.log(response); this.selectAll(); },
-      error: err => { console.log(err); }
-    });
+  loadAllLineas(silent = false) {
+    if (silent) {
+      this.apiService.get('crop/lineasriego_view/selectall/').subscribe({
+        next: response => {
+          this.allLineas = response.data as LineaRiegoModel[];
+        }
+      });
+    } else {
+      this.requestMessage = 'GET http://localhost:8001/crop/lineasriego_view/selectall/';
+      this.responseMessage = '';
+      this.apiService.get('crop/lineasriego_view/selectall/').subscribe({
+        next: response => {
+          this.allLineas = response.data as LineaRiegoModel[];
+          this.responseMessage = JSON.stringify(response, null, 2);
+          this.isFirstLoad = false;
+        },
+        error: err => {
+          console.log(err);
+          this.responseMessage = JSON.stringify(err, null, 2);
+        }
+      });
+    }
   }
 
-  select() {
-    this.serverMessage = '';
-    if (!this.id.value) { this.serverMessage = 'Put an id'; return; }
-    this.apiService.get('crop/lineasriego_view/selectone/' + this.id.value + '/').subscribe({
+  onSelectLinea(linea: LineaRiegoModel) {
+    this.selectedLinea = linea;
+    this.setDataInForm(linea);
+    this.viewMode = 'view';
+    this.enableFields(false);
+
+    const url = 'GET http://localhost:8001/crop/lineasriego_view/selectone/' + linea.id + '/';
+    this.requestMessage = url;
+    this.responseMessage = '';
+
+    this.apiService.get('crop/lineasriego_view/selectone/' + linea.id + '/').subscribe({
       next: (response: ServerAnswerModel) => {
-        if (response.ok) { this.setDataInForm(response.data[0] as LineaRiegoModel); this.clearList(); }
-        this.serverMessage = response.message;
+        this.responseMessage = JSON.stringify(response, null, 2);
       },
-      error: err => { console.log(err); }
+      error: err => {
+        this.responseMessage = JSON.stringify(err, null, 2);
+      }
     });
   }
 
-  selectAll() {
-    this.serverMessage = '';
-    this.apiService.get('crop/lineasriego_view/selectall/').subscribe({
-      next: response => { this.l = response.data as LineaRiegoModel[]; this.serverMessage = response.message; },
-      error: err => { console.log(err); }
+  onEdit() {
+    this.viewMode = 'edit';
+    this.enableFields(true);
+    this.material.enable();
+    this.estado.enable();
+    this.diametro_pulg.enable();
+    this.geom.enable();
+    this.id.disable();
+    this.longitud_m.disable();
+  }
+
+  onDelete() {
+    if (!this.selectedLinea) return;
+
+    const dialogRef = this.dialog.open(DeleteConfirmDialogComponent, {
+      width: '400px',
+      data: {
+        id: this.selectedLinea.id,
+        material: this.selectedLinea.material
+      }
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result === true) {
+        this.executeDelete();
+      }
     });
   }
 
-  deleteRow() {
-    this.serverMessage = '';
-    if (!this.id.value) { this.serverMessage = 'Put an id'; return; }
-    this.apiService.post('crop/lineasriego_view/delete/' + this.id.value + '/').subscribe({
+  executeDelete() {
+    if (!this.selectedLinea) return;
+
+    const url = 'POST http://localhost:8001/crop/lineasriego_view/delete/' + this.selectedLinea.id + '/';
+    const body = JSON.stringify({});
+    this.requestMessage = url + '\nBody: ' + body;
+    this.responseMessage = '';
+
+    this.apiService.post('crop/lineasriego_view/delete/' + this.selectedLinea.id + '/', {}).subscribe({
       next: (response: ServerAnswerModel) => {
-        if (response.ok) { this.clearForm(); this.selectAll(); }
-        this.serverMessage = response.message;
+        this.responseMessage = JSON.stringify(response, null, 2);
+        if (response.ok) {
+          this.clearForm();
+          this.selectedLinea = null;
+          this.loadAllLineas(true);
+        }
       },
-      error: err => { console.log(err); }
+      error: err => {
+        this.responseMessage = JSON.stringify(err, null, 2);
+      }
     });
   }
 
-  update() {
-    this.serverMessage = '';
-    if (!this.id.value) { this.serverMessage = 'Put an id'; return; }
-    this.apiService.post('crop/lineasriego_view/update/' + this.id.value + '/', this.controlsGroup.value).subscribe({
+  onAddNew() {
+    this.selectedLinea = null;
+    this.viewMode = 'add';
+    this.clearForm();
+    this.enableFields(true);
+    this.material.enable();
+    this.estado.enable();
+    this.diametro_pulg.enable();
+    this.geom.enable();
+    this.id.disable();
+    this.longitud_m.disable();
+  }
+
+  onConfirm() {
+    if (this.viewMode === 'edit') {
+      this.executeUpdate();
+    } else if (this.viewMode === 'add') {
+      this.executeInsert();
+    }
+  }
+
+  onClear() {
+    this.clearForm();
+    this.selectedLinea = null;
+    this.viewMode = 'view';
+    this.enableFields(false);
+  }
+
+  executeInsert() {
+    const data = {
+      material: this.material.value,
+      estado: this.estado.value,
+      diametro_pulg: this.diametro_pulg.value,
+      geom: this.geom.value
+    };
+
+    const url = 'POST http://localhost:8001/crop/lineasriego_view/insert/';
+    this.requestMessage = url + '\nBody: ' + JSON.stringify(data, null, 2);
+    this.responseMessage = '';
+
+    this.apiService.post('crop/lineasriego_view/insert/', data).subscribe({
       next: (response: ServerAnswerModel) => {
-        if (response.ok) { this.selectAll(); }
-        this.serverMessage = response.message;
+        this.responseMessage = JSON.stringify(response, null, 2);
+        if (response.ok) {
+          this.onClear();
+          this.loadAllLineas(true);
+        }
       },
-      error: err => { console.log(err); }
+      error: err => {
+        this.responseMessage = JSON.stringify(err, null, 2);
+      }
     });
   }
 
-  clearForm() { this.controlsGroup.reset(); }
-  clearList() { this.l = []; }
+  executeUpdate() {
+    if (!this.selectedLinea) return;
+
+    const data = {
+      material: this.material.value,
+      estado: this.estado.value,
+      diametro_pulg: this.diametro_pulg.value,
+      geom: this.geom.value
+    };
+
+    const url = 'POST http://localhost:8001/crop/lineasriego_view/update/' + this.selectedLinea.id + '/';
+    this.requestMessage = url + '\nBody: ' + JSON.stringify(data, null, 2);
+    this.responseMessage = '';
+
+    this.apiService.post('crop/lineasriego_view/update/' + this.selectedLinea.id + '/', data).subscribe({
+      next: (response: ServerAnswerModel) => {
+        this.responseMessage = JSON.stringify(response, null, 2);
+        if (response.ok) {
+          this.viewMode = 'view';
+          this.enableFields(false);
+          this.loadAllLineas(true);
+        }
+      },
+      error: err => {
+        this.responseMessage = JSON.stringify(err, null, 2);
+      }
+    });
+  }
+
+  clearForm() {
+    this.controlsGroup.reset();
+    this.enableFields(false);
+  }
+
+  enableFields(enabled: boolean) {
+    if (enabled) {
+      this.material.enable();
+      this.estado.enable();
+      this.geom.enable();
+    } else {
+      this.material.disable();
+      this.estado.disable();
+      this.geom.disable();
+    }
+    this.id.disable();
+    this.diametro_pulg.disable();
+    this.longitud_m.disable();
+  }
 
   setDataInForm(data: LineaRiegoModel) {
     this.id.setValue(data.id.toString());
@@ -122,4 +290,26 @@ export class LineaRiegoFormComponent implements OnInit {
       this.geom.setValue(params.get('geom'));
     });
   }
+}
+
+@Component({
+  selector: 'app-delete-confirm-dialog',
+  standalone: true,
+  imports: [CommonModule, MatButtonModule, MatDialogModule],
+  template: `
+    <h2 mat-dialog-title>Confirm Delete</h2>
+    <mat-dialog-content>
+      <p>Are you sure you want to delete irrigation line {{data.id}} - {{data.material}}?</p>
+    </mat-dialog-content>
+    <mat-dialog-actions align="end">
+      <button mat-button mat-dialog-close>Cancel</button>
+      <button mat-raised-button color="warn" [mat-dialog-close]="true">Delete</button>
+    </mat-dialog-actions>
+  `
+})
+export class DeleteConfirmDialogComponent {
+  constructor(
+    public dialogRef: MatDialogRef<DeleteConfirmDialogComponent>,
+    @Inject(MAT_DIALOG_DATA) public data: { id: number, material: string }
+  ) {}
 }
