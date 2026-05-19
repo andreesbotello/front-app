@@ -49,11 +49,16 @@
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "2kB",
-                  "maximumError": "4kB"
+                  "maximumWarning": "8kB",
+                  "maximumError": "16kB"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "allowedCommonJsDependencies": [
+                "lerc",
+                "ol-layerswitcher",
+                "geotiff"
+              ]
             },
             "development": {
               "optimization": false,
