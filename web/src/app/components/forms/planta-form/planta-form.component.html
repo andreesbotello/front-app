@@ -19,7 +19,7 @@
                                 <strong>{{planta.id}}</strong> - {{planta.variedad}} - {{planta.estado_salud}}
                             </span>
                             <div class="card-actions">
-                                <button mat-icon-button (click)="$event.stopPropagation(); onSelectPlanta(planta); onEdit();">
+                                <button mat-icon-button (click)="$event.stopPropagation(); onSelectPlanta(planta, 'edit');">
                                     <mat-icon>edit</mat-icon>
                                 </button>
                                 <button mat-icon-button color="warn" (click)="$event.stopPropagation(); onSelectPlanta(planta); onDelete();">

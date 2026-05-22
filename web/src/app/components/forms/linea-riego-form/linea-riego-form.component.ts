@@ -101,11 +101,10 @@ export class LineaRiegoFormComponent implements OnInit {
     }
   }
 
-  onSelectLinea(linea: LineaRiegoModel) {
+  onSelectLinea(linea: LineaRiegoModel, modeAfterLoad: ViewMode = 'view') {
     this.selectedLinea = linea;
-    this.setDataInForm(linea);
     this.viewMode = 'view';
-    this.enableFields(false);
+    this.clearForm();
 
     const url = 'GET ' + this.apiService.settingsService.API_URL + 'crop/lineasriego_view/selectone/' + linea.id + '/';
     this.requestMessage = url;
@@ -114,6 +113,14 @@ export class LineaRiegoFormComponent implements OnInit {
     this.apiService.get('crop/lineasriego_view/selectone/' + linea.id + '/').subscribe({
       next: (response: ServerAnswerModel) => {
         this.responseMessage = JSON.stringify(response, null, 2);
+        const selectedLinea = this.getLineaFromSelectOne(response);
+        if (selectedLinea && this.selectedLinea?.id === linea.id) {
+          this.selectedLinea = selectedLinea;
+          this.setDataInForm(selectedLinea);
+          if (modeAfterLoad === 'edit') {
+            this.onEdit();
+          }
+        }
       },
       error: err => {
         this.responseMessage = JSON.stringify(err, null, 2);
@@ -283,6 +290,14 @@ export class LineaRiegoFormComponent implements OnInit {
     this.diametro_pulg.setValue(data.diametro_pulg.toString());
     this.longitud_m.setValue(data.longitud_m.toString());
     this.geom.setValue(data.geom);
+  }
+
+  private getLineaFromSelectOne(response: ServerAnswerModel): LineaRiegoModel | null {
+    if (!response.ok || !Array.isArray(response.data) || response.data.length === 0) {
+      return null;
+    }
+
+    return response.data[0] as LineaRiegoModel;
   }
 
   useGeomInUrl() {

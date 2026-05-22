@@ -19,7 +19,7 @@
                                 <strong>{{linea.id}}</strong> - {{linea.material}} - {{linea.estado}}
                             </span>
                             <div class="card-actions">
-                                <button mat-icon-button (click)="$event.stopPropagation(); onSelectLinea(linea); onEdit();">
+                                <button mat-icon-button (click)="$event.stopPropagation(); onSelectLinea(linea, 'edit');">
                                     <mat-icon>edit</mat-icon>
                                 </button>
                                 <button mat-icon-button color="warn" (click)="$event.stopPropagation(); onSelectLinea(linea); onDelete();">

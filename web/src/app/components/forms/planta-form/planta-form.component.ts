@@ -99,11 +99,10 @@ export class PlantaFormComponent implements OnInit {
     }
   }
 
-  onSelectPlanta(planta: PlantaModel) {
+  onSelectPlanta(planta: PlantaModel, modeAfterLoad: ViewMode = 'view') {
     this.selectedPlanta = planta;
-    this.setDataInForm(planta);
     this.viewMode = 'view';
-    this.enableFields(false);
+    this.clearForm();
 
     const url = 'GET ' + this.apiService.settingsService.API_URL + 'crop/plantas_view/selectone/' + planta.id + '/';
     this.requestMessage = url;
@@ -112,6 +111,14 @@ export class PlantaFormComponent implements OnInit {
     this.apiService.get('crop/plantas_view/selectone/' + planta.id + '/').subscribe({
       next: (response: ServerAnswerModel) => {
         this.responseMessage = JSON.stringify(response, null, 2);
+        const selectedPlanta = this.getPlantaFromSelectOne(response);
+        if (selectedPlanta && this.selectedPlanta?.id === planta.id) {
+          this.selectedPlanta = selectedPlanta;
+          this.setDataInForm(selectedPlanta);
+          if (modeAfterLoad === 'edit') {
+            this.onEdit();
+          }
+        }
       },
       error: err => {
         this.responseMessage = JSON.stringify(err, null, 2);
@@ -278,6 +285,14 @@ export class PlantaFormComponent implements OnInit {
     this.estado_salud.setValue(data.estado_salud);
     this.fecha_cosecha_est.setValue(this.formatDateForDisplay(data.fecha_cosecha_est) || '');
     this.geom.setValue(data.geom);
+  }
+
+  private getPlantaFromSelectOne(response: ServerAnswerModel): PlantaModel | null {
+    if (!response.ok || !Array.isArray(response.data) || response.data.length === 0) {
+      return null;
+    }
+
+    return response.data[0] as PlantaModel;
   }
 
   formatDateForDisplay(isoDate: string | null): string {

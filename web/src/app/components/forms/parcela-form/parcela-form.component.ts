@@ -108,13 +108,11 @@ export class ParcelaFormComponent implements OnInit {
     this.responseMessage = msg;
   }
 
-  onSelectParcela(parcela: ParcelaModel) {
+  onSelectParcela(parcela: ParcelaModel, modeAfterLoad: ViewMode = 'view') {
     this.selectedParcela = parcela;
-    this.setDataInForm(parcela);
     this.viewMode = 'view';
-    this.enableFields(false);
+    this.clearForm();
 
-    // Show SelectOne request
     const url = 'GET ' + this.apiService.settingsService.API_URL + 'crop/parcelas_view/selectone/' + parcela.id + '/';
     this.requestMessage = url;
     this.responseMessage = '';
@@ -122,6 +120,14 @@ export class ParcelaFormComponent implements OnInit {
     this.apiService.get('crop/parcelas_view/selectone/' + parcela.id + '/').subscribe({
       next: (response: ServerAnswerModel) => {
         this.responseMessage = JSON.stringify(response, null, 2);
+        const selectedParcela = this.getParcelaFromSelectOne(response);
+        if (selectedParcela && this.selectedParcela?.id === parcela.id) {
+          this.selectedParcela = selectedParcela;
+          this.setDataInForm(selectedParcela);
+          if (modeAfterLoad === 'edit') {
+            this.onEdit();
+          }
+        }
       },
       error: err => {
         this.responseMessage = JSON.stringify(err, null, 2);
@@ -296,6 +302,14 @@ export class ParcelaFormComponent implements OnInit {
     this.cultivo.setValue(data.cultivo);
     this.fecha_siembra.setValue(this.formatDateForDisplay(data.fecha_siembra) || '');
     this.geom.setValue(data.geom);
+  }
+
+  private getParcelaFromSelectOne(response: ServerAnswerModel): ParcelaModel | null {
+    if (!response.ok || !Array.isArray(response.data) || response.data.length === 0) {
+      return null;
+    }
+
+    return response.data[0] as ParcelaModel;
   }
 
   formatDateForDisplay(isoDate: string | null): string {
