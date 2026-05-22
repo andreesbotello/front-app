@@ -8,6 +8,7 @@ import { LineaRiegoFormComponent } from './components/forms/linea-riego-form/lin
 import { PlantaFormComponent } from './components/forms/planta-form/planta-form.component';
 import { LoginFormComponent } from './components/forms/login-form/login-form.component';
 import { LogoutFormComponent } from './components/forms/logout-form/logout-form.component';
+import { TestComponent } from './components/test/test.component';
 
 
 
@@ -22,4 +23,5 @@ export const routes: Routes = [
     {path: 'planta-form', component: PlantaFormComponent},
     {path: 'login-form', component: LoginFormComponent},
     {path: 'logout-form', component: LogoutFormComponent},
+    {path: 'test', component: TestComponent},
 ];

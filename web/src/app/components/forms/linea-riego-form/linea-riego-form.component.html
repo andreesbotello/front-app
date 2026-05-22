@@ -8,10 +8,10 @@
 
     <div class="main-content">
         <div class="list-container">
-            <div class="linea-list">
+            <div class="form-list linea-list">
                 @for (linea of allLineas; track linea.id) {
                     <mat-card
-                        class="linea-card"
+                        class="form-card linea-card"
                         [class.selected]="selectedLinea?.id === linea.id"
                         (click)="onSelectLinea(linea)">
                         <div class="card-content">
@@ -30,7 +30,7 @@
                     </mat-card>
                 }
             </div>
-            <div class="linea-request">
+            <div class="form-request linea-request">
                 <pre>{{requestMessage || 'SelectAll: ' + allLineas.length + ' líneas'}}</pre>
             </div>
         </div>

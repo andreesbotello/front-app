@@ -83,7 +83,7 @@ export class PlantaFormComponent implements OnInit {
         }
       });
     } else {
-      this.requestMessage = 'GET http://localhost:8001/crop/plantas_view/selectall/';
+      this.requestMessage = 'GET ' + this.apiService.settingsService.API_URL + 'crop/plantas_view/selectall/';
       this.responseMessage = '';
       this.apiService.get('crop/plantas_view/selectall/').subscribe({
         next: response => {
@@ -105,7 +105,7 @@ export class PlantaFormComponent implements OnInit {
     this.viewMode = 'view';
     this.enableFields(false);
 
-    const url = 'GET http://localhost:8001/crop/plantas_view/selectone/' + planta.id + '/';
+    const url = 'GET ' + this.apiService.settingsService.API_URL + 'crop/plantas_view/selectone/' + planta.id + '/';
     this.requestMessage = url;
     this.responseMessage = '';
 
@@ -150,7 +150,7 @@ export class PlantaFormComponent implements OnInit {
   executeDelete() {
     if (!this.selectedPlanta) return;
 
-    const url = 'POST http://localhost:8001/crop/plantas_view/delete/' + this.selectedPlanta.id + '/';
+    const url = 'POST ' + this.apiService.settingsService.API_URL + 'crop/plantas_view/delete/' + this.selectedPlanta.id + '/';
     const body = JSON.stringify({});
     this.requestMessage = url + '\nBody: ' + body;
     this.responseMessage = '';
@@ -205,7 +205,7 @@ export class PlantaFormComponent implements OnInit {
       geom: this.geom.value
     };
 
-    const url = 'POST http://localhost:8001/crop/plantas_view/insert/';
+    const url = 'POST ' + this.apiService.settingsService.API_URL + 'crop/plantas_view/insert/';
     this.requestMessage = url + '\nBody: ' + JSON.stringify(data, null, 2);
     this.responseMessage = '';
 
@@ -233,7 +233,7 @@ export class PlantaFormComponent implements OnInit {
       geom: this.geom.value
     };
 
-    const url = 'POST http://localhost:8001/crop/plantas_view/update/' + this.selectedPlanta.id + '/';
+    const url = 'POST ' + this.apiService.settingsService.API_URL + 'crop/plantas_view/update/' + this.selectedPlanta.id + '/';
     this.requestMessage = url + '\nBody: ' + JSON.stringify(data, null, 2);
     this.responseMessage = '';
 

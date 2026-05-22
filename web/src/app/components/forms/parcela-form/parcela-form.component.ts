@@ -22,13 +22,13 @@ type ViewMode = 'view' | 'edit' | 'add';
   selector: 'app-parcela-form',
   standalone: true,
   imports: [
-    CommonModule, 
-    MatInputModule, 
-    ReactiveFormsModule, 
-    FormsModule, 
-    MatTooltip, 
-    MatButtonModule, 
-    MatCardModule, 
+    CommonModule,
+    MatInputModule,
+    ReactiveFormsModule,
+    FormsModule,
+    MatTooltip,
+    MatButtonModule,
+    MatCardModule,
     MatSelectModule,
     MatIconModule,
     MatDialogModule
@@ -45,29 +45,29 @@ export class ParcelaFormComponent implements OnInit {
   requestMessage = '';
   private isFirstLoad = true;
 
-  id          = new FormControl({ value: '', disabled: true });
-  dueno       = new FormControl({ value: '', disabled: true });
-  area        = new FormControl({ value: '', disabled: true });
-  perimetro   = new FormControl({ value: '', disabled: true });
-  cultivo     = new FormControl({ value: '', disabled: true });
+  id = new FormControl({ value: '', disabled: true });
+  dueno = new FormControl({ value: '', disabled: true });
+  area = new FormControl({ value: '', disabled: true });
+  perimetro = new FormControl({ value: '', disabled: true });
+  cultivo = new FormControl({ value: '', disabled: true });
   fecha_siembra = new FormControl({ value: '', disabled: true });
-  geom        = new FormControl({ value: '', disabled: true });
+  geom = new FormControl({ value: '', disabled: true });
 
   controlsGroup = new FormGroup({
-    id:            this.id,
-    dueno:         this.dueno,
-    area:          this.area,
-    perimetro:     this.perimetro,
-    cultivo:       this.cultivo,
+    id: this.id,
+    dueno: this.dueno,
+    area: this.area,
+    perimetro: this.perimetro,
+    cultivo: this.cultivo,
     fecha_siembra: this.fecha_siembra,
-    geom:          this.geom,
+    geom: this.geom,
   });
 
   constructor(
-    private apiService: ApiService, 
+    private apiService: ApiService,
     private activatedRoute: ActivatedRoute,
     private dialog: MatDialog
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.loadAllParcelas();
@@ -88,7 +88,7 @@ export class ParcelaFormComponent implements OnInit {
         }
       });
     } else {
-      this.requestMessage = 'GET http://localhost:8001/crop/parcelas_view/selectall/';
+      this.requestMessage = 'GET ' + this.apiService.settingsService.API_URL + 'crop/parcelas_view/selectall/';
       this.responseMessage = '';
       this.apiService.get('crop/parcelas_view/selectall/').subscribe({
         next: response => {
@@ -113,12 +113,12 @@ export class ParcelaFormComponent implements OnInit {
     this.setDataInForm(parcela);
     this.viewMode = 'view';
     this.enableFields(false);
-    
+
     // Show SelectOne request
-    const url = 'GET http://localhost:8001/crop/parcelas_view/selectone/' + parcela.id + '/';
+    const url = 'GET ' + this.apiService.settingsService.API_URL + 'crop/parcelas_view/selectone/' + parcela.id + '/';
     this.requestMessage = url;
     this.responseMessage = '';
-    
+
     this.apiService.get('crop/parcelas_view/selectone/' + parcela.id + '/').subscribe({
       next: (response: ServerAnswerModel) => {
         this.responseMessage = JSON.stringify(response, null, 2);
@@ -132,23 +132,23 @@ export class ParcelaFormComponent implements OnInit {
   onEdit() {
     this.viewMode = 'edit';
     this.enableFields(true);
+    this.id.disable();
     this.dueno.enable();
     this.cultivo.enable();
     this.fecha_siembra.enable();
     this.geom.enable();
-    this.id.disable();
     this.area.disable();
     this.perimetro.disable();
   }
 
   onDelete() {
     if (!this.selectedParcela) return;
-    
+
     const dialogRef = this.dialog.open(DeleteConfirmDialogComponent, {
       width: '400px',
-      data: { 
-        id: this.selectedParcela.id, 
-        dueno: this.selectedParcela.dueno 
+      data: {
+        id: this.selectedParcela.id,
+        dueno: this.selectedParcela.dueno
       }
     });
 
@@ -161,12 +161,12 @@ export class ParcelaFormComponent implements OnInit {
 
   executeDelete() {
     if (!this.selectedParcela) return;
-    
-    const url = 'POST http://localhost:8001/crop/parcelas_view/delete/' + this.selectedParcela.id + '/';
+
+    const url = 'POST ' + this.apiService.settingsService.API_URL + 'crop/parcelas_view/delete/' + this.selectedParcela.id + '/';
     const body = JSON.stringify({});
     this.requestMessage = url + '\nBody: ' + body;
     this.responseMessage = '';
-    
+
     this.apiService.post('crop/parcelas_view/delete/' + this.selectedParcela.id + '/', {}).subscribe({
       next: (response: ServerAnswerModel) => {
         this.responseMessage = JSON.stringify(response, null, 2);
@@ -218,11 +218,11 @@ export class ParcelaFormComponent implements OnInit {
       fecha_siembra: this.formatDateForSave(this.fecha_siembra.value),
       geom: this.geom.value
     };
-    
-    const url = 'POST http://localhost:8001/crop/parcelas_view/insert/';
+
+    const url = 'POST ' + this.apiService.settingsService.API_URL + 'crop/parcelas_view/insert/';
     this.requestMessage = url + '\nBody: ' + JSON.stringify(data, null, 2);
     this.responseMessage = '';
-    
+
     this.apiService.post('crop/parcelas_view/insert/', data).subscribe({
       next: (response: ServerAnswerModel) => {
         this.responseMessage = JSON.stringify(response, null, 2);
@@ -239,18 +239,18 @@ export class ParcelaFormComponent implements OnInit {
 
   executeUpdate() {
     if (!this.selectedParcela) return;
-    
+
     const data = {
       dueno: this.dueno.value,
       cultivo: this.cultivo.value,
       fecha_siembra: this.formatDateForSave(this.fecha_siembra.value),
       geom: this.geom.value
     };
-    
-    const url = 'POST http://localhost:8001/crop/parcelas_view/update/' + this.selectedParcela.id + '/';
+
+    const url = 'POST ' + this.apiService.settingsService.API_URL + 'crop/parcelas_view/update/' + this.selectedParcela.id + '/';
     this.requestMessage = url + '\nBody: ' + JSON.stringify(data, null, 2);
     this.responseMessage = '';
-    
+
     this.apiService.post('crop/parcelas_view/update/' + this.selectedParcela.id + '/', data).subscribe({
       next: (response: ServerAnswerModel) => {
         this.responseMessage = JSON.stringify(response, null, 2);
@@ -344,5 +344,5 @@ export class DeleteConfirmDialogComponent {
   constructor(
     public dialogRef: MatDialogRef<DeleteConfirmDialogComponent>,
     @Inject(MAT_DIALOG_DATA) public data: { id: number, dueno: string }
-  ) {}
+  ) { }
 }

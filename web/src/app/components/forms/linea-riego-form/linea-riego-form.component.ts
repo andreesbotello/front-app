@@ -85,7 +85,7 @@ export class LineaRiegoFormComponent implements OnInit {
         }
       });
     } else {
-      this.requestMessage = 'GET http://localhost:8001/crop/lineasriego_view/selectall/';
+      this.requestMessage = 'GET ' + this.apiService.settingsService.API_URL + 'crop/lineasriego_view/selectall/';
       this.responseMessage = '';
       this.apiService.get('crop/lineasriego_view/selectall/').subscribe({
         next: response => {
@@ -107,7 +107,7 @@ export class LineaRiegoFormComponent implements OnInit {
     this.viewMode = 'view';
     this.enableFields(false);
 
-    const url = 'GET http://localhost:8001/crop/lineasriego_view/selectone/' + linea.id + '/';
+    const url = 'GET ' + this.apiService.settingsService.API_URL + 'crop/lineasriego_view/selectone/' + linea.id + '/';
     this.requestMessage = url;
     this.responseMessage = '';
 
@@ -153,7 +153,7 @@ export class LineaRiegoFormComponent implements OnInit {
   executeDelete() {
     if (!this.selectedLinea) return;
 
-    const url = 'POST http://localhost:8001/crop/lineasriego_view/delete/' + this.selectedLinea.id + '/';
+    const url = 'POST ' + this.apiService.settingsService.API_URL + 'crop/lineasriego_view/delete/' + this.selectedLinea.id + '/';
     const body = JSON.stringify({});
     this.requestMessage = url + '\nBody: ' + body;
     this.responseMessage = '';
@@ -209,7 +209,7 @@ export class LineaRiegoFormComponent implements OnInit {
       geom: this.geom.value
     };
 
-    const url = 'POST http://localhost:8001/crop/lineasriego_view/insert/';
+    const url = 'POST ' + this.apiService.settingsService.API_URL + 'crop/lineasriego_view/insert/';
     this.requestMessage = url + '\nBody: ' + JSON.stringify(data, null, 2);
     this.responseMessage = '';
 
@@ -237,7 +237,7 @@ export class LineaRiegoFormComponent implements OnInit {
       geom: this.geom.value
     };
 
-    const url = 'POST http://localhost:8001/crop/lineasriego_view/update/' + this.selectedLinea.id + '/';
+    const url = 'POST ' + this.apiService.settingsService.API_URL + 'crop/lineasriego_view/update/' + this.selectedLinea.id + '/';
     this.requestMessage = url + '\nBody: ' + JSON.stringify(data, null, 2);
     this.responseMessage = '';
 

@@ -10,29 +10,29 @@
     <div class="main-content">
         <!-- Left container - List of parcels -->
         <div class="list-container">
-            <div class="parcela-list">
+            <div class="form-list parcela-list">
                 @for (parcela of allParcelas; track parcela.id) {
-                    <mat-card 
-                        class="parcela-card" 
-                        [class.selected]="selectedParcela?.id === parcela.id"
-                        (click)="onSelectParcela(parcela)">
-                        <div class="card-content">
-                            <span class="parcela-info">
-                                <strong>{{parcela.id}}</strong> - {{parcela.dueno}} - {{parcela.cultivo}}
-                            </span>
-                            <div class="card-actions">
-                                <button mat-icon-button (click)="$event.stopPropagation(); onSelectParcela(parcela); onEdit();">
-                                    <mat-icon>edit</mat-icon>
-                                </button>
-                                <button mat-icon-button color="warn" (click)="$event.stopPropagation(); onSelectParcela(parcela); onDelete();">
-                                    <mat-icon>delete</mat-icon>
-                                </button>
-                            </div>
+                <mat-card class="form-card parcela-card" [class.selected]="selectedParcela?.id === parcela.id"
+                    (click)="onSelectParcela(parcela)">
+                    <div class="card-content">
+                        <span class="parcela-info">
+                            <strong>{{parcela.id}}</strong> - {{parcela.dueno}} - {{parcela.cultivo}}
+                        </span>
+                        <div class="card-actions">
+                            <button mat-icon-button
+                                (click)="$event.stopPropagation(); onSelectParcela(parcela); onEdit();">
+                                <mat-icon>edit</mat-icon>
+                            </button>
+                            <button mat-icon-button color="warn"
+                                (click)="$event.stopPropagation(); onSelectParcela(parcela); onDelete();">
+                                <mat-icon>delete</mat-icon>
+                            </button>
                         </div>
-                    </mat-card>
+                    </div>
+                </mat-card>
                 }
             </div>
-            <div class="parcela-request">
+            <div class="form-request parcela-request">
                 <pre>{{requestMessage || 'SelectAll: ' + allParcelas.length + ' parcelas'}}</pre>
             </div>
         </div>
@@ -47,51 +47,51 @@
                             <input matInput [formControl]="id" readonly>
                         </mat-form-field>
                     </div>
-                    
+
                     <div class="field-row">
                         <mat-label>Owner:</mat-label>
                         <mat-form-field appearance="outline">
                             <input matInput [formControl]="dueno">
                         </mat-form-field>
                     </div>
-                    
+
                     <div class="field-row">
                         <mat-label>Crop:</mat-label>
                         <mat-form-field appearance="outline">
                             <input matInput [formControl]="cultivo">
                         </mat-form-field>
                     </div>
-                    
+
                     <div class="field-row">
                         <mat-label>Sowing Date:</mat-label>
                         <mat-form-field appearance="outline">
                             <input matInput [formControl]="fecha_siembra" placeholder="YYYY-MM-DD">
                         </mat-form-field>
                     </div>
-                    
+
                     <div class="field-row">
                         <mat-label>Area (m²):</mat-label>
                         <mat-form-field appearance="outline">
                             <input matInput [formControl]="area" readonly>
                         </mat-form-field>
                     </div>
-                    
+
                     <div class="field-row">
                         <mat-label>Perimeter (m):</mat-label>
                         <mat-form-field appearance="outline">
                             <input matInput [formControl]="perimetro" readonly>
                         </mat-form-field>
                     </div>
-                    
+
                     <div class="field-row">
                         <mat-label>Geometry:</mat-label>
                         <mat-form-field appearance="outline" class="geometry-field">
                             <textarea matInput [formControl]="geom" rows="3"></textarea>
                         </mat-form-field>
                     </div>
-                    
+
                     @if (geomInUrl && viewMode === 'add') {
-                        <button mat-button (click)="useGeomInUrl()">Use geom in url</button>
+                    <button mat-button (click)="useGeomInUrl()">Use geom in url</button>
                     }
                 </form>
 

@@ -1,0 +1,30 @@
+<main class="test-page">
+  <h1>Test de numeros</h1>
+
+  <label>
+    Numero 1
+    <input
+      type="number"
+      name="numero1"
+      [(ngModel)]="numeros.numero1"
+      (ngModelChange)="guardarNumeros()"
+    >
+  </label>
+
+  <label>
+    Numero 2
+    <input
+      type="number"
+      name="numero2"
+      [(ngModel)]="numeros.numero2"
+      (ngModelChange)="guardarNumeros()"
+    >
+  </label>
+
+  <div class="actions">
+    <button type="button" (click)="sumar()">Sumar</button>
+    <button type="button" (click)="restar()">Restar</button>
+  </div>
+
+  <p>Resultado: {{ resultado }}</p>
+</main>

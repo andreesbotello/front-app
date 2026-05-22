@@ -4,7 +4,7 @@ import { Injectable } from '@angular/core';
   providedIn: 'root'
 })
 export class SettingsService {
-  public mode=1;// 1 for local, 2 for production
+  public mode=1;// 1 for local, 2 for old VPS (gisserver), 3 for botello VPS
 
   public API_URL;
   public GEOSERVER_URL;
@@ -19,6 +19,11 @@ export class SettingsService {
       this.API_URL='https://gisserver.car.upv.es/desweb-api/';
       this.GEOSERVER_URL='https://gisserver.car.upv.es/geoserver/';
       this.WEB_URL='https://gisserver.car.upv.es/desweb/';
+
+    } else if (this.mode== 3) {
+      this.API_URL='https://botello.geomaticaupv.es/api/';
+      this.GEOSERVER_URL='https://geomaticaupv.es/geoserver/';
+      this.WEB_URL='https://botello.geomaticaupv.es/';
     }
   }
 }
