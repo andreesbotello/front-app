@@ -69,8 +69,10 @@ export class PlantaFormComponent implements OnInit {
     this.activatedRoute.queryParamMap.subscribe(params => {
       const geom = params.get('geom');
       if (geom) {
-        this.geom.setValue(geom);
+        // Activar el modo añadir y habilitar los campos
+        this.onAddNew();
         this.geomInUrl = true;
+        this.geom.setValue(geom);
       }
     });
   }

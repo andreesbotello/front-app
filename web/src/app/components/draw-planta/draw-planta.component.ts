@@ -1,0 +1,107 @@
+import { AfterViewInit, Component, OnDestroy } from '@angular/core';
+import { MatIconModule } from '@angular/material/icon';
+import { MatTooltip } from '@angular/material/tooltip';
+import { MapService } from '../../services/map.service';
+import { Draw } from 'ol/interaction';
+import { DrawEvent } from 'ol/interaction/Draw';
+import { WKT } from 'ol/format';
+import VectorSource from 'ol/source/Vector';
+import { Router } from '@angular/router';
+import { EventService } from '../../services/event.service';
+import { EventModel } from '../../models/event.model';
+
+@Component({
+  selector: 'app-draw-planta',
+  standalone: true,
+  imports: [MatIconModule, MatTooltip],
+  templateUrl: './draw-planta.component.html',
+  styleUrl: './draw-planta.component.scss'
+})
+export class DrawPlantaComponent implements AfterViewInit, OnDestroy {
+  drawMode: boolean = false;
+  drawInteraction: Draw | undefined;
+
+  constructor(
+    public mapService: MapService,
+    public router: Router,
+    public eventService: EventService
+  ) {
+    this.eventService.eventActivated$.subscribe((event: EventModel) => {
+      if (event.type !== 'drawPlantaActivated') {
+        this.drawMode = false;
+        this.disableDrawing();
+      }
+    });
+  }
+
+  ngAfterViewInit(): void {
+    this.addDrawInteraction();
+    this.disableDrawing();
+  }
+
+  toggleDrawMode() {
+    this.drawMode = !this.drawMode;
+    if (this.drawMode) {
+      this.enableDrawing();
+      console.log("Drawing Planta mode activated");
+    } else {
+      this.disableDrawing();
+      this.clearVectorLayer();
+      console.log("Drawing Planta mode deactivated");
+    }
+  }
+
+  addDrawInteraction() {
+    var source: VectorSource = this.mapService.getLayerByTitle('Draw vector')?.getSource();
+    if (source) {
+      this.drawInteraction = new Draw({
+        source: source,
+        type: 'Point'
+      });
+      this.drawInteraction.on('drawend', this.manageDrawEnd);
+      this.mapService.map!.addInteraction(this.drawInteraction);
+    } else {
+      console.error("Error: Draw vector layer not found");
+    }
+  }
+
+  enableDrawing() {
+    this.mapService.disableMapInteractions();
+    if (this.drawInteraction) {
+      this.drawInteraction.setActive(true);
+    }
+    this.eventService.emitEvent(new EventModel('drawPlantaActivated', {}));
+  }
+
+  disableDrawing() {
+    if (this.drawInteraction) {
+      this.drawInteraction.setActive(false);
+    }
+  }
+
+  clearVectorLayer() {
+    this.mapService.getLayerByTitle('Draw vector')?.getSource().clear();
+  }
+
+  manageDrawEnd = (e: DrawEvent) => {
+    var feature = e.feature;
+    var geometry = feature.getGeometry()?.clone();
+    if (geometry) {
+      var wktFormat = new WKT();
+      var wktRepresentation = wktFormat.writeGeometry(geometry);
+      console.log("Parsed Planta Geometry (25830):", wktRepresentation);
+      
+      this.clearVectorLayer();
+      this.disableDrawing();
+      this.drawMode = false;
+      
+      this.router.navigate(['/planta-form'], { queryParams: { geom: wktRepresentation } });
+    }
+  }
+
+  ngOnDestroy(): void {
+    if (this.drawInteraction) {
+      this.mapService.map?.removeInteraction(this.drawInteraction);
+    }
+  }
+}

@@ -1,0 +1,5 @@
+@if (drawMode) {
+    <button mat-button (click)="toggleDrawMode()"><mat-icon matTooltip="Stop drawing irrigation line">clear</mat-icon></button>
+} @else {
+    <button mat-button (click)="toggleDrawMode()"><mat-icon matTooltip="Start drawing irrigation line">timeline</mat-icon></button>
+}

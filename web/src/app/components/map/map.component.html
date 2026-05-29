@@ -1,6 +1,11 @@
 <div #mapContainer id="map">
-    <app-draw-building id="draw-building" ></app-draw-building>
-    <app-draw-flower id="draw-flower" ></app-draw-flower>
+    <app-draw-parcela id="draw-parcela"></app-draw-parcela>
+    <app-draw-linea-riego id="draw-linea-riego"></app-draw-linea-riego>
+    <app-draw-planta id="draw-planta"></app-draw-planta>
+    
+    <button id="refresh-view" mat-button (click)="refreshMap()" aria-label="Refrescar vista">
+        <mat-icon matTooltip="Refrescar vista">refresh</mat-icon>
+    </button>
 </div>
 
 

@@ -9,12 +9,22 @@ import TileLayer from 'ol/layer/Tile';
 import { Projection } from 'ol/proj';
 import GeoJSON from 'ol/format/GeoJSON.js';
 import OSM from 'ol/source/OSM.js';
+import XYZ from 'ol/source/XYZ.js';
+import TileWMS from 'ol/source/TileWMS';
 import LayerGroup from 'ol/layer/Group';
 import MousePosition from 'ol/control/MousePosition.js';
 import {createStringXY} from 'ol/coordinate.js';
 import Interaction from 'ol/interaction/Interaction'; // Importa la clase Interaction
 import MouseWheelZoom from 'ol/interaction/MouseWheelZoom'; // Importa MouseWheelZoom
 import DragPan from 'ol/interaction/DragPan';             // Importa DragPan
+
+import proj4 from 'proj4';
+import { register } from 'ol/proj/proj4';
+
+// Registramos la proyección EPSG:25830 en proj4 para que OpenLayers pueda reproyectar
+// de forma automática las capas en EPSG:3857 (OSM/Satelite) al mapa en EPSG:25830.
+proj4.defs("EPSG:25830", "+proj=utm +zone=30 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs +type=crs");
+register(proj4);
 
 //vector layers
 import { Vector as VectorLayer} from 'ol/layer';
@@ -41,79 +51,96 @@ export class MapService {
   }
 
   createBaseLayers(): LayerGroup {
-    var osm = new TileLayer({
-      properties: {
-            title: 'OpenStreetMap'
-          },
-      source: new OSM(),
-      opacity: 1
+    var osmStandard = new TileLayer({
+      properties: { 
+        title: 'OSM Standard',
+        type: 'base'
+      },
+      source: new OSM()
+    });
+
+    var osmSatellite = new TileLayer({
+      properties: { 
+        title: 'OSM Satellite',
+        type: 'base',
+        visible: false
+      },
+      source: new XYZ({
+        url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        maxZoom: 19
+      })
     });
 
     const baseLayersGroup = new LayerGroup({
-        properties: {
-          title: 'Base Layers',
-        },
-        layers: [osm]
-      });
-     return baseLayersGroup;
+      properties: { title: 'Base Layers' },
+      layers: [osmStandard, osmSatellite]
+    });
+    return baseLayersGroup;
   }
 
   createMyLayers(): LayerGroup {
-    var parcelsSource = new VectorSource({
-      format: new GeoJSON(),
-      url: this.settingsService.GEOSERVER_URL + 'botello/wfs?service=WFS&version=1.1.0&request=GetFeature&typeName=botello:crop_parcelas&outputFormat=application/json&srsName=EPSG:3857'
-    });
-    var parcels = new VectorLayer({
-      source: parcelsSource,
-      properties: { title: 'Parcels Polygon' }
-    });
-
-    var irrigationLinesSource = new VectorSource({
-      format: new GeoJSON(),
-      url: this.settingsService.GEOSERVER_URL + 'botello/wfs?service=WFS&version=1.1.0&request=GetFeature&typeName=botello:crop_lineasriego&outputFormat=application/json&srsName=EPSG:3857'
-    });
-    var irrigationLines = new VectorLayer({
-      source: irrigationLinesSource,
-      properties: { title: 'Irrigation Lines Line' }
+    var parcels = new TileLayer({
+      properties: { title: 'Parcels Polygon' },
+      source: new TileWMS({
+        url: this.settingsService.GEOSERVER_URL + 'wms?',
+        params: {
+          'LAYERS': 'botello:crop_parcelas', 'VERSION': '1.3.0', 'TILED': true, 'TRANSPARENT': true, 'FORMAT': 'image/png'
+        }
+      })
     });
 
-    var plantsSource = new VectorSource({
-      format: new GeoJSON(),
-      url: this.settingsService.GEOSERVER_URL + 'botello/wfs?service=WFS&version=1.1.0&request=GetFeature&typeName=botello:crop_plantas&outputFormat=application/json&srsName=EPSG:3857'
+    var irrigationLines = new TileLayer({
+      properties: { title: 'Irrigation Lines Line' },
+      source: new TileWMS({
+        url: this.settingsService.GEOSERVER_URL + 'wms?',
+        params: {
+          'LAYERS': 'botello:crop_lineasriego', 'VERSION': '1.3.0', 'TILED': true, 'TRANSPARENT': true, 'FORMAT': 'image/png'
+        }
+      })
     });
-    var plants = new VectorLayer({
-      source: plantsSource,
-      properties: { title: 'Plants Point' }
+
+    var plants = new TileLayer({
+      properties: { title: 'Plants Point' },
+      source: new TileWMS({
+        url: this.settingsService.GEOSERVER_URL + 'wms?',
+        params: {
+          'LAYERS': 'botello:crop_plantas', 'VERSION': '1.3.0', 'TILED': true, 'TRANSPARENT': true, 'FORMAT': 'image/png'
+        }
+      })
+    });
+
+    var drawVectorLayer = new VectorLayer({
+      source: new VectorSource({ wrapX: false }),
+      properties: { title: 'Draw vector' }
     });
 
     var myLayersGroup = new LayerGroup({
         properties: {
           title: 'My layers'
         },
-        layers: [parcels, irrigationLines, plants]
+        layers: [parcels, irrigationLines, plants, drawVectorLayer]
       });
     return myLayersGroup;
   }
 
 
   createMap(): Map { 
+    let epsg25830: Projection = new Projection({
+      code: 'EPSG:25830',
+      extent: [-729785.76, 3715125.82, 945351.10, 9522561.39],
+      units: 'm'
+    });
+
     var map: Map = new Map({
       controls: [],
       view: new View({
-        center: [-38302.7, 4786500],
-        zoom: 12,
-        projection: 'EPSG:3857',
+        center: [710900, 4245700], // Centrado en Alicante (San Vicente del Raspeig)
+        zoom: 15,
+        projection: epsg25830,
       }),
       layers: [this.baseLayersGroup, this.myLayersGroup],
       target: undefined
     }); 
-
-    map.getLayers().once('change:length', () => {
-      const extent = this.myLayersGroup.getExtent();
-      if (extent && extent[0] !== Infinity) {
-        map.getView().fit(extent, { padding: [50, 50, 50, 50] });
-      }
-    });
 
     return map;
   }
@@ -135,7 +162,7 @@ export class MapService {
       //Adds the mouse coordinate position to the map
       const mousePositionControl = new MousePosition({
         coordinateFormat: createStringXY(0),
-        projection: 'EPSG:3857',
+        projection: 'EPSG:25830',
         // comment the following two lines to have the mouse position
         // be placed within the map.
         //className: 'custom-mouse-position',
@@ -208,4 +235,19 @@ export class MapService {
       });
     }
   }
+
+  refreshWmsLayers(): void {
+    const titles = ['Parcels Polygon', 'Irrigation Lines Line', 'Plants Point'];
+    titles.forEach(title => {
+      const layer = this.getLayerByTitle(title);
+      if (layer) {
+        const source = layer.getSource();
+        if (source && source instanceof TileWMS) {
+          source.updateParams({ 'olSalt': Date.now() });
+          console.log(`Layer ${title} refreshed`);
+        }
+      }
+    });
+  }
 }
+

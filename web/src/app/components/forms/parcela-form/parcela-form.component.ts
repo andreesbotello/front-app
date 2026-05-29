@@ -74,8 +74,10 @@ export class ParcelaFormComponent implements OnInit {
     this.activatedRoute.queryParamMap.subscribe(params => {
       const geom = params.get('geom');
       if (geom) {
-        this.geom.setValue(geom);
+        // Activar el modo añadir y habilitar los campos
+        this.onAddNew();
         this.geomInUrl = true;
+        this.geom.setValue(geom);
       }
     });
   }
@@ -295,10 +297,10 @@ export class ParcelaFormComponent implements OnInit {
   }
 
   setDataInForm(data: ParcelaModel) {
-    this.id.setValue(data.id.toString());
+    this.id.setValue(data.id ? data.id.toString() : '');
     this.dueno.setValue(data.dueno);
-    this.area.setValue(data.area.toString());
-    this.perimetro.setValue(data.perimetro.toString());
+    this.area.setValue(data.area !== null && data.area !== undefined ? data.area.toString() : '');
+    this.perimetro.setValue(data.perimetro !== null && data.perimetro !== undefined ? data.perimetro.toString() : '');
     this.cultivo.setValue(data.cultivo);
     this.fecha_siembra.setValue(this.formatDateForDisplay(data.fecha_siembra) || '');
     this.geom.setValue(data.geom);

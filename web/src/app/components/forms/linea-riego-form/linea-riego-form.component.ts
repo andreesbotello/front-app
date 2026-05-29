@@ -71,8 +71,10 @@ export class LineaRiegoFormComponent implements OnInit {
     this.activatedRoute.queryParamMap.subscribe(params => {
       const geom = params.get('geom');
       if (geom) {
-        this.geom.setValue(geom);
+        // Activar el modo añadir y habilitar los campos
+        this.onAddNew();
         this.geomInUrl = true;
+        this.geom.setValue(geom);
       }
     });
   }
@@ -284,11 +286,11 @@ export class LineaRiegoFormComponent implements OnInit {
   }
 
   setDataInForm(data: LineaRiegoModel) {
-    this.id.setValue(data.id.toString());
+    this.id.setValue(data.id ? data.id.toString() : '');
     this.material.setValue(data.material);
     this.estado.setValue(data.estado);
-    this.diametro_pulg.setValue(data.diametro_pulg.toString());
-    this.longitud_m.setValue(data.longitud_m.toString());
+    this.diametro_pulg.setValue(data.diametro_pulg !== null && data.diametro_pulg !== undefined ? data.diametro_pulg.toString() : '');
+    this.longitud_m.setValue(data.longitud_m !== null && data.longitud_m !== undefined ? data.longitud_m.toString() : '');
     this.geom.setValue(data.geom);
   }
 
