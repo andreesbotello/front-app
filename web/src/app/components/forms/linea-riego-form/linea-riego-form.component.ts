@@ -13,7 +13,7 @@ import { FormControl, FormGroup } from '@angular/forms';
 import { ApiService } from '../../../services/api.service';
 import { ServerAnswerModel } from '../../../models/server-answer.model';
 import { LineaRiegoModel } from '../../../models/linea-riego.model';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 
 type ViewMode = 'view' | 'edit' | 'add';
 
@@ -36,7 +36,6 @@ type ViewMode = 'view' | 'edit' | 'add';
   styleUrl: './linea-riego-form.component.scss'
 })
 export class LineaRiegoFormComponent implements OnInit {
-  geomInUrl = false;
   allLineas: LineaRiegoModel[] = [];
   selectedLinea: LineaRiegoModel | null = null;
   viewMode: ViewMode = 'view';
@@ -63,18 +62,23 @@ export class LineaRiegoFormComponent implements OnInit {
   constructor(
     private apiService: ApiService,
     private activatedRoute: ActivatedRoute,
+    private router: Router,
     private dialog: MatDialog
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.loadAllLineas();
     this.activatedRoute.queryParamMap.subscribe(params => {
       const geom = params.get('geom');
+      const id = params.get('id');
+
       if (geom) {
-        // Activar el modo añadir y habilitar los campos
         this.onAddNew();
-        this.geomInUrl = true;
         this.geom.setValue(geom);
+      } else if (id) {
+        setTimeout(() => {
+          this.onSelectLinea({ id: Number(id) } as any);
+        }, 300);
       }
     });
   }
@@ -302,11 +306,18 @@ export class LineaRiegoFormComponent implements OnInit {
     return response.data[0] as LineaRiegoModel;
   }
 
-  useGeomInUrl() {
-    this.activatedRoute.queryParamMap.subscribe(params => {
-      this.geom.setValue(params.get('geom'));
+  viewOnMap(linea: LineaRiegoModel) {
+    this.router.navigate(['/map'], { 
+      queryParams: { 
+        geom: linea.geom,
+        layer: 'linea',
+        id: linea.id,
+        prop1: linea.material,
+        prop2: linea.estado
+      } 
     });
   }
+
 }
 
 @Component({

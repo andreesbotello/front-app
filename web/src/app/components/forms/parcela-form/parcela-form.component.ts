@@ -14,7 +14,7 @@ import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ApiService } from '../../../services/api.service';
 import { ServerAnswerModel } from '../../../models/server-answer.model';
 import { ParcelaModel } from '../../../models/parcela.model';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 
 type ViewMode = 'view' | 'edit' | 'add';
 
@@ -37,7 +37,6 @@ type ViewMode = 'view' | 'edit' | 'add';
   styleUrl: './parcela-form.component.scss'
 })
 export class ParcelaFormComponent implements OnInit {
-  geomInUrl = false;
   allParcelas: ParcelaModel[] = [];
   selectedParcela: ParcelaModel | null = null;
   viewMode: ViewMode = 'view';
@@ -66,6 +65,7 @@ export class ParcelaFormComponent implements OnInit {
   constructor(
     private apiService: ApiService,
     private activatedRoute: ActivatedRoute,
+    private router: Router,
     private dialog: MatDialog
   ) { }
 
@@ -73,11 +73,17 @@ export class ParcelaFormComponent implements OnInit {
     this.loadAllParcelas();
     this.activatedRoute.queryParamMap.subscribe(params => {
       const geom = params.get('geom');
+      const id = params.get('id');
+      
       if (geom) {
         // Activar el modo añadir y habilitar los campos
         this.onAddNew();
-        this.geomInUrl = true;
         this.geom.setValue(geom);
+      } else if (id) {
+        // Seleccionar elemento de la lista al cargar si viene del mapa
+        setTimeout(() => {
+          this.onSelectParcela({ id: Number(id) } as any);
+        }, 300);
       }
     });
   }
@@ -334,11 +340,18 @@ export class ParcelaFormComponent implements OnInit {
     return date.toISOString();
   }
 
-  useGeomInUrl() {
-    this.activatedRoute.queryParamMap.subscribe(params => {
-      this.geom.setValue(params.get('geom'));
+  viewOnMap(parcela: ParcelaModel) {
+    this.router.navigate(['/map'], { 
+      queryParams: { 
+        geom: parcela.geom,
+        layer: 'parcel',
+        id: parcela.id,
+        prop1: parcela.dueno,
+        prop2: parcela.cultivo
+      } 
     });
   }
+
 }
 
 @Component({

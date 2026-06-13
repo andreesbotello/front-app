@@ -1,50 +1,56 @@
-Hola, lee @contextScopeItemMentionpor contexto y metodología de trabajo. Del testeo me encargo yo. crea un implementation plan para. 
-El pie y el encabezado son de color marron claro. quiero que ahora sean #8FF7C7
-Actualmente tenemos la interfaz con las siguientes ventanas. estos titulos ahora de color negro. y quiero que cuando esté sobre una de las ventanas, la que este activa tenga un sombreado #38E6AF. 
-1. home
-2. Map
-3. Help
-4. About
-5. Parcels
-6. Irrigation Lines
-7. Plants
-8. Login
-vamos a hacer una importante estructuración visual. 
-1. para el home 
-remplazar
-This is the geoportal that we develop in the subject.
+===============================================================================
+REQUISITOS DE LA EVALUACIÓN 3 - DESARROLLO WEB (UPV)
+===============================================================================
 
-It is a minimum geoportal, with the basics to start, but with all the components.
+-------------------------------------------------------------------------------
+1. AUTENTICACIÓN Y MENÚ DE NAVEGACIÓN (FRONTEND & BACKEND)
+-------------------------------------------------------------------------------
+* Añadir dos componentes para permitir a los usuarios iniciar sesión y cerrar sesión (Login - Logout).
+* Al iniciar sesión, el nombre de usuario debe aparecer a la derecha del menú de navegación.
+* Al cerrar sesión, el nombre de usuario debe desaparecer de la derecha del menú de navegación.
+* Al entrar a la web, enviar automáticamente una petición al endpoint 'core/isLoggedIn/' para saber si el usuario ya estaba autenticado, y colocar su nombre a la derecha del menú de navegación.
+* No permitir que usuarios no autenticados utilicen tus vistas del backend. Para hacer esto, debes utilizar 'LoginRequiredMixin'.
 
-It has been developed with Django as backend and Angular as frontend.
+-------------------------------------------------------------------------------
+2. CONFIGURACIÓN DE GEOSERVER Y CAPAS WMS
+-------------------------------------------------------------------------------
+* Publicar en el servicio Docker de GeoServer los servicios WMS para tus tres capas.
+* Cambiar la simbología por defecto de la capa y etiquetarla usando el campo 'id' (consultar la guía de SLD Cookbook de GeoServer para polígonos).
+* Añadir al mapa, dentro de 'MapService', los tres servicios WMS creados previamente.
+* Añadir al mapa tres capas vectoriales, cada una proveniente de un servicio.
 
-The map has been built with OpenLayers.
+-------------------------------------------------------------------------------
+3. COMPONENTES Y LÓGICA DE DIBUJO (OPENLAYERS / ANGULAR)
+-------------------------------------------------------------------------------
+* Añadir tres nuevos componentes para gestionar las interacciones de dibujo (Draw interactions). Un componente para cada interacción de dibujo.
+* Cada componente de dibujo debe ser un botón para gestionar la activación/desactivación de la interacción de dibujo de una capa vectorial.
+* Añadir los componentes de dibujo como componentes hijos del 'MapComponent', y colocarlos en la parte superior izquierda del mapa utilizando el CSS del componente.
+* Crear la interacción de dibujo en el hook 'NgOnInit' del componente. Desactivar aquí todas las interacciones previas en el mapa.
+* Al hacer clic una vez en el botón del componente, activar la interacción y cambiar el icono del botón. Al hacer clic de nuevo, desactivar la interacción y restaurar el icono del botón.
+* Al destruir cada componente de dibujo (OnDestroy), eliminar sus respectivas interacciones de dibujo del mapa.
+* Al finalizar el dibujo de una geometría, mostrar el formulario relacionado con el control de geometría ('geom') rellenado en formato WKT. Utilizar las clases 'Router' y 'RouterLink' para lograr esto.
+* Debes ser capaz de dibujar en cada una de las tres capas sin que otras interacciones interfieran o causen molestias.
 
-The Django API has been published by using Docker containers
+-------------------------------------------------------------------------------
+4. INSTRUCCIONES DE ENTREGA
+-------------------------------------------------------------------------------
+* Subir el proyecto completo comprimido como 'exercise3.zip' al espacio compartido de la asignatura en Poliformat. Por favor, sube ÚNICAMENTE el código fuente. Evita subir la carpeta 'node_modules'.
+* Subir un archivo llamado 'groupMembers.txt' donde especifiques el nombre y apellidos de todos los miembros del grupo.
+* Todos los miembros del grupo tienen que subir exactamente los mismos dos archivos: 'groupMembers.txt' y 'exercise3.zip' (nota: el texto original dice exercise2 por error, pero se refiere al de esta entrega).
+* Deberás mostrar el proyecto al profesor. Debes llevar preparada una demostración funcional.
+* Tendrás que responder correctamente a las preguntas del profesor sobre el código para obtener la nota completa del ejercicio.
 
-The code of this project can be enlarged with as many components, nd to manage as many OpenLayers interactions as you need.
+-------------------------------------------------------------------------------
+5. PUNTOS ADICIONALES (HASTA 2 PUNTOS EXTRA)
+-------------------------------------------------------------------------------
+* [0.5 pts] Gestionar la comunicación de los componentes de dibujo utilizando el 'EventService' y suscripciones (RxJS).
+* [0.5 pts] Utilizar el endpoint 'selectall' para obtener todas las geometrías en formato WKT y dibujarlas en el mapa dentro de una capa vectorial.
+* [0.5 pts] Gestionar la interacción de selección (Select interaction) para mostrar el formulario apropiado de la geometría con todos los campos listos para editar. Para hacer esto, necesitas las geometrías de la capa en formato vectorial (es decir, haber realizado el paso opcional anterior). Necesitas un nuevo botón en el mapa para activar/desactivar la interacción de selección. Al seleccionar una geometría, mostrar el formulario con todos los campos rellenos.
+* [0.5 pts] Gestionar la interacción de edición (Modify interaction) para una capa. Necesitas un nuevo botón en el mapa para activar/desactivar la interacción de edición. Al hacer clic en una geometría, podrás editar gráficamente sus vértices. Una vez termines, haz clic en la interacción de selección, selecciona la geometría editada y aparecerá el formulario para enviar la nueva geometría a la base de datos con el botón de Actualizar (Update).
 
-This is the advantage of using these frameworks.
-
-ahora sera
-
-Geoportal for managing your crops and irrigation systems. 
-By: Bryan Botello
-
-2. Map: no necesito tener cargado cadastre WMS. Ni tampoco el antiguo Buildings WMS y Vector, al contrario necesito mis geometrías de Parcels Polygon, Irrigation Lines Line, Plantas Point. centralo a la bounding box de los elementos actuales. 
-
-3. dejarlo por ahora
-
-4. Al lado de la card Gaspar Mora-Navarro
-poner similar a ese;
-Bryan Botello
-Student
-{foto_mia.jpeg} dime donde ponerla
-E-mail: babotsar@upv.edu.es
-
-y deja en la mitad de ambos 
-Department of Cartographic Engineering, Geodesy and Photogrammetry
-
-Universitat Politècnica de València
-
-Camino de Vera, s/n, 46022 Valencia, Spain
+-------------------------------------------------------------------------------
+6. TAREAS OPCIONALES DE BONIFICACIÓN (SUMA DIRECTA A LA NOTA FINAL)
+-------------------------------------------------------------------------------
+* [+0.5 pts] Añadir la interacción de ajuste de líneas (Snap interaction) al editar en todas las capas.
+* [+0.5 pts] Hacer la web responsive. La barra de menú debe desaparecer cuando la pantalla sea demasiado pequeña y debe aparecer un botón de hamburguesa. Al hacer clic en el menú de hamburguesa, debe desplegarse una barra lateral izquierda con el menú.
+* [+0.5 pts] Al terminar de editar una geometría, el formulario de la geometría debe aparecer con todos los valores de los campos y las coordenadas de la nueva geometría listas para editar y enviar a la base de datos.

@@ -27,7 +27,9 @@ export class DrawParcelaComponent implements AfterViewInit, OnDestroy {
     public eventService: EventService
   ) {
     this.eventService.eventActivated$.subscribe((event: EventModel) => {
-      if (event.type !== 'drawParcelaActivated') {
+      if (event.type === 'undoLastPoint' && this.drawMode && this.drawInteraction) {
+        this.drawInteraction.removeLastPoint();
+      } else if (event.type !== 'drawParcelaActivated' && event.type !== 'undoLastPoint') {
         this.drawMode = false;
         this.disableDrawing();
       }
@@ -101,10 +103,17 @@ export class DrawParcelaComponent implements AfterViewInit, OnDestroy {
 
   @HostListener('window:keydown', ['$event'])
   handleKeyDown(event: KeyboardEvent) {
-    if (this.drawMode && event.key === 'Enter') {
-      event.preventDefault();
-      if (this.drawInteraction) {
-        this.drawInteraction.finishDrawing();
+    if (this.drawMode) {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        if (this.drawInteraction) {
+          this.drawInteraction.finishDrawing();
+        }
+      } else if (event.key === 'Backspace') {
+        event.preventDefault();
+        if (this.drawInteraction) {
+          this.drawInteraction.removeLastPoint();
+        }
       }
     }
   }

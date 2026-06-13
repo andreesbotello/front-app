@@ -15,5 +15,5 @@ import { AuthService } from '../../services/auth.service';
 })
 export class MenuComponent {
   constructor(public authService: AuthService) { } // Inject the service to use it in the template
-
+// OnInit del IsLoggedIn
 }

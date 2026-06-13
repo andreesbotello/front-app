@@ -2,12 +2,14 @@
     <app-draw-parcela id="draw-parcela"></app-draw-parcela>
     <app-draw-linea-riego id="draw-linea-riego"></app-draw-linea-riego>
     <app-draw-planta id="draw-planta"></app-draw-planta>
-    
+
     <button id="refresh-view" mat-button (click)="refreshMap()" aria-label="Refrescar vista">
         <mat-icon matTooltip="Refrescar vista">refresh</mat-icon>
     </button>
+
+    <!-- Popup Container -->
+    <div #popupContainer id="popup" class="ol-popup">
+        <a href="#" #popupCloser id="popup-closer" class="ol-popup-closer" (click)="closePopup($event)"></a>
+        <div #popupContent id="popup-content"></div>
+    </div>
 </div>
-
-
-
-

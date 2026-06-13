@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, OnDestroy } from '@angular/core';
+import { AfterViewInit, Component, OnDestroy, HostListener } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
 import { MapService } from '../../services/map.service';
@@ -27,11 +27,30 @@ export class DrawPlantaComponent implements AfterViewInit, OnDestroy {
     public eventService: EventService
   ) {
     this.eventService.eventActivated$.subscribe((event: EventModel) => {
-      if (event.type !== 'drawPlantaActivated') {
+      if (event.type === 'undoLastPoint' && this.drawMode && this.drawInteraction) {
+        this.drawInteraction.removeLastPoint();
+      } else if (event.type !== 'drawPlantaActivated' && event.type !== 'undoLastPoint') {
         this.drawMode = false;
         this.disableDrawing();
       }
     });
+  }
+
+  @HostListener('window:keydown', ['$event'])
+  handleKeyDown(event: KeyboardEvent) {
+    if (this.drawMode) {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        if (this.drawInteraction) {
+          this.drawInteraction.finishDrawing();
+        }
+      } else if (event.key === 'Backspace') {
+        event.preventDefault();
+        if (this.drawInteraction) {
+          this.drawInteraction.removeLastPoint();
+        }
+      }
+    }
   }
 
   ngAfterViewInit(): void {

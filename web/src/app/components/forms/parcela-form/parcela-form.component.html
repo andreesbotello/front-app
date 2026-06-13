@@ -20,6 +20,10 @@
                         </span>
                         <div class="card-actions">
                             <button mat-icon-button
+                                (click)="$event.stopPropagation(); viewOnMap(parcela);">
+                                <mat-icon>visibility</mat-icon>
+                            </button>
+                            <button mat-icon-button
                                 (click)="$event.stopPropagation(); onSelectParcela(parcela, 'edit');">
                                 <mat-icon>edit</mat-icon>
                             </button>
@@ -90,9 +94,6 @@
                         </mat-form-field>
                     </div>
 
-                    @if (geomInUrl && viewMode === 'add') {
-                    <button mat-button (click)="useGeomInUrl()">Use geom in url</button>
-                    }
                 </form>
 
                 <div class="form-buttons">

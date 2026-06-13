@@ -4,7 +4,7 @@ import { Injectable } from '@angular/core';
   providedIn: 'root'
 })
 export class SettingsService {
-  public mode = 1;// 1 for local, 2 for old VPS (gisserver), 3 for botello VPS
+  public mode = 1;
 
   public API_URL;
   public GEOSERVER_URL;
